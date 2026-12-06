@@ -5367,9 +5367,9 @@ class MainFrame(wx.Frame):
 
         # turning pages and going to next line has to be done slighty earlier
         if self.mc.unit_is_midi_tick:
-            future_offset = offset + 480  # one quarter note should do
+            future_offset = offset + 240  # reduced to avoid change of line too early
         else:
-            future_offset = offset + 300  # 0.3 seconds should do
+            future_offset = offset + 100  # reduced to 0.1 seconds instead of 0.3 seconds should do
         future_time_slice = self.future_time_slice
 
         if future_time_slice is None or not (future_time_slice.start <= future_offset < future_time_slice.stop):
@@ -5389,7 +5389,7 @@ class MainFrame(wx.Frame):
                 if future_time_slice.page != self.current_page_index:
                     self.select_page(future_time_slice.page)
                     self.scroll_to_notes(self.music_pane.current_page, future_time_slice.indices)
-                elif future_time_slice.svg_row != self.last_played_svg_row and future_time_slice.indices:
+                elif future_time_slice.indices: #future_time_slice.svg_row != self.last_played_svg_row and future_time_slice.indices:
                     self.last_played_svg_row = future_time_slice.svg_row
                     self.scroll_to_notes(self.music_pane.current_page, future_time_slice.indices)
             except:
@@ -7791,12 +7791,14 @@ class MainFrame(wx.Frame):
         if closest_xy is not None:
             if select_closest_note:
                 wx.CallAfter(self.music_pane.redraw)
-            self.scroll_music_pane(*closest_xy)
+            # FAU: Need to apply zoom before calling scroll_music_pane as the Follow_Score is already having coordinates with zoom
+            x, y = closest_xy
+            x = self.zoom_factor*x
+            y = self.zoom_factor*y
+            self.scroll_music_pane(x, y)
 
     def scroll_music_pane(self, x, y):
-        #FAU: Scroll function need to take into account the zoom factor
-        x = self.zoom_factor*x
-        y = self.zoom_factor*y
+        # x and y shall take into account the zoom
         sx, sy = self.music_pane.CalcUnscrolledPosition((0, 0))
         vw, vh = self.music_pane.VirtualSize
         w, h = self.music_pane.ClientSize
