@@ -4942,16 +4942,30 @@ class MainFrame(wx.Frame):
                 temp = text.replace('\r\n', ' \n').replace('\r', '\n')  # re.sub(r'\r\n|\r', '\n', text)
                 line_start_offset = [m.start(0) for m in re.finditer(r'(?m)^', temp)]
 
-                selected_note_offsets = []
-                offset_chord = 0
+                selected_note_offsets = set()
+
                 for (_, _, abc_row, abc_col, desc) in self.selected_note_descs:
                     abc_row -= num_header_lines
-                    note_offset = line_start_offset[abc_row-1]+abc_col
+                    note_offset = line_start_offset[abc_row - 1] + abc_col
                     if text[note_offset] == '[':
-                        offset_chord += 1
-                    if text[note_offset+offset_chord+1] == ']':
-                        offset_chord = 0
-                    selected_note_offsets.append(note_offset+offset_chord)
+                        note_offset += 1
+                    selected_note_offsets.add(note_offset)
+
+                # Expand to complete chord
+                expanded_offsets = set(selected_note_offsets)
+                for start_offset, end_offset, _ in notes:
+                    if not any(start_offset <= p < end_offset for p in selected_note_offsets):
+                        continue
+                    open_pos = text.rfind('[', 0, start_offset)
+                    close_pos = text.rfind(']', 0, start_offset)
+                    if open_pos > close_pos:
+                        chord_end = text.find(']', start_offset)
+                        if chord_end != -1:
+                            for other_start, other_end, _ in notes:
+                                if open_pos < other_start < chord_end:
+                                    expanded_offsets.add(other_start)
+
+                selected_note_offsets = expanded_offsets
 
                 unselected_note_offsets = [(start_offset, end_offset) for (start_offset, end_offset, _) in notes if not any(p for p in selected_note_offsets if start_offset <= p < end_offset)]
                 unselected_note_offsets.sort()
@@ -4999,6 +5013,29 @@ class MainFrame(wx.Frame):
 
         num_header_lines += 0  # due to some oddity in newer versions of abcm2ps
         return (num_header_lines, first_note_line_index)
+
+    def _expand_selection_to_chord(self, text, start, end):
+        """
+        Expand selection to complete chord.
+        """
+
+        # Selection starts inside a chord
+        prev_open = text.rfind('[', 0, start + 1)
+        prev_close = text.rfind(']', 0, start + 1)
+
+        if prev_open > prev_close:
+            start = prev_open
+
+        # Selection ends inside a chord
+        prev_open = text.rfind('[', 0, end + 1)
+        prev_close = text.rfind(']', 0, end + 1)
+
+        if prev_open > prev_close:
+            next_close = text.find(']', end)
+            if next_close != -1:
+                end = next_close + 1
+
+        return start, end
 
     def OnNoteSelectionChangedDesc(self, selected_note_indices, close_note_index=None, active_note_index=None):
         self.Raise()
@@ -5058,9 +5095,19 @@ class MainFrame(wx.Frame):
                         p2 += 1
 
                     # if the selection starts at a [ character and ends before the ] character, then extend it to the latter
-                    first_char = self.editor.GetTextRange(p1, p1+1)
-                    if first_char == '[' and ']' in text and text.index(']') >= p2-p1:
-                        p2 = p1 + text.index(']') + 1
+                    tune_text = self.editor.GetTextRange(position, end_position)
+
+                    rel_p1 = p1 - position
+                    rel_p2 = p2 - position
+
+                    rel_p1, rel_p2 = self._expand_selection_to_chord(
+                        tune_text,
+                        rel_p1,
+                        rel_p2
+                    )
+
+                    p1 = position + rel_p1
+                    p2 = position + rel_p2
 
                     # clip the positions to the start and end of the tune (for safety)
                     p1, p2 = [min(max(p, position), end_position) for p in (p1, p2)]
