@@ -903,8 +903,10 @@ class SvgRenderer(object):
                         font_style = wx.FONTSTYLE_ITALIC
                         #print("Font_style italic: " + str(fi))
                     elif fi.endswith('px'):
-                        #FAU: font_size at least for the meter is drawn a bit too small. Add a +2
-                        font_size = int(float(fi[0:-2])+2)
+                        font_size = int(float(fi[0:-2]))
+                        #FAU: font_size is drawn a bit too small on macOS. Add a +2
+                        if wx.Platform == "__WXMAC__":
+                            font_size+=2
                         #print("Font_size new: " + str(font_size))
                     elif fi in ['serif','sans-serif','monospace','bookman']:
                         svg_font_family = fi
