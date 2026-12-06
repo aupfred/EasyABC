@@ -8455,6 +8455,29 @@ class MainFrame(wx.Frame):
         self.manager.UnInit()
         self.Destroy()
 
+    def is_measure_complete_at_position(self, abc, pos):
+        '''
+        Helper function to verify whether the measure is complete.
+        Todo: combine with what is already done for the automatic addition of bar measure in the type assistant feature
+        '''
+        abc_up_to_pos = abc[:pos]
+
+        start_offset = max(
+            [0] +
+            [m.end(0) for m in bar_and_voice_overlay_sep.finditer(abc_up_to_pos)]
+        )
+
+        measure_text = abc_up_to_pos[start_offset:]
+
+        metre, default_len = self.get_metre_and_default_length(abc_up_to_pos)
+
+        if re.match(r'^[XZ]\d*$', measure_text):
+            duration = metre
+        else:
+            duration = get_bar_length(measure_text, default_len, metre)
+
+        return duration == metre
+
     def PlayMidi(self, remove_repeats=False):
         global execmessages # 1.3.6 [SS] 2014-11-11
         tune, abc = self.GetAbcToPlay()
@@ -8463,8 +8486,22 @@ class MainFrame(wx.Frame):
 
         execmessages = u''
         if remove_repeats or (len(self.selected_note_indices) > 2):
-            abc = abc.replace('|:', '').replace(':|', '').replace('::', '')
+            #FAU: Do not remove as it might break the measure length and the play by abc2midi
+            #abc = abc.replace('|:', '').replace(':|', '').replace('::', '')
             execmessages += '\n*removing repeats*'
+            for match in reversed(list(re.finditer(r'\|:|:\||::', abc))):
+                pos = match.start()
+
+                # FAU: Ensure replace by 2 characters to keep same length
+                replacement = '| '
+                if not self.is_measure_complete_at_position(abc, pos):
+                    replacement = '  '
+
+                abc = (
+                    abc[:match.start()] +
+                    replacement +
+                    abc[match.end():]
+                )
 
         tempo_multiplier = self.get_tempo_multiplier()
 
