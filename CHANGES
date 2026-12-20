@@ -677,3 +677,4 @@ In addition adding github actions to build macos, linux and windows binaries
 - Fixed: When zoom, the follow is not properly working (aupfred) (see aupfred/EasyABC#38)
 - Fixed: Selection on music pane is not selecting complete chord to play (aupfred) (see aupfred/EasyABC#42)
 - Fixed: Replace repeats by bar measure or remove (see issue aupfred/EasyABC#43) (aupfred) 
+- Fixed: Font-size standard for Windows and Linux and increased on mac (aupfred)
