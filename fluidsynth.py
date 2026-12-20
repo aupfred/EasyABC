@@ -18,7 +18,7 @@ import sys
 PY3 = sys.version_info.major > 2
 if PY3:
     def b(s):
-        return s.encode("latin-1")
+        return s.encode("utf-8" if sys.platform == "darwin" else "latin-1")
 else:
     def b(s):
         return s
@@ -45,6 +45,15 @@ if platform.system() == 'Windows':
     if not os.path.isfile(lib):
         lib = fluidsynth_lib_path + '\\libfluidsynth-2.dll'
     lib_locations = [lib]
+elif platform.system() == 'Darwin':
+    base_dir = getattr(sys, '_MEIPASS', get_application_path())
+    lib_locations = [
+        os.path.join(base_dir, 'libfluidsynth.3.6.4.dylib'),
+        os.path.join(base_dir, 'bin', 'libfluidsynth.3.6.4.dylib'),
+        os.path.join(base_dir, 'bin', 'fluidsynth', 'libfluidsynth.3.6.4.dylib'),
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), 'libfluidsynth.3.6.4.dylib'),
+        'libfluidsynth.3.6.4.dylib',
+    ]
 else:
     lib_locations = ['./libfluidsynth.so.3', 'libfluidsynth.so.3', './libfluidsynth.so.2', 'libfluidsynth.so.2']
 
@@ -81,6 +90,19 @@ class Synth:            # interface for the FluidSynth synthesizer
             self.setting_setstr("player.timing-source", "sample")
             # since this is a non-realtime scenario, there is no need to pin the sample data
             self.setting_setint("synth.lock-memory", 0)
+
+        self.setting_setstr('synth.reverb.engine', 'dat')
+        self.setting_setint('synth.reverb.active', 1)
+        self.setting_setnum('synth.reverb.room-size', 0.65)
+        self.setting_setnum('synth.reverb.damp', 0.2)
+        self.setting_setnum('synth.reverb.width', 2.0)
+        self.setting_setnum('synth.reverb.level', 0.65)
+
+        self.setting_setint('synth.chorus.active', 1)
+        self.setting_setint('synth.chorus.nr', 3)
+        self.setting_setnum('synth.chorus.level', 0.6)
+        self.setting_setnum('synth.chorus.speed', 0.35)
+        self.setting_setnum('synth.chorus.depth', 4.0)
         self.synth = F.new_fluid_synth((c_void_p(self.settings)))
         self.audio_driver = None
 
@@ -102,13 +124,10 @@ class Synth:            # interface for the FluidSynth synthesizer
         if driver is not None:
             assert(driver in ['alsa', 'oss', 'jack', 'portaudio', 'sndmgr', 'coreaudio', 'dsound', 'pulseaudio'])
             self.setting_setstr('audio.driver', driver)
+        F.new_fluid_audio_driver.restype = c_void_p
         self.audio_driver = F.new_fluid_audio_driver(c_void_p(self.settings), c_void_p(self.synth))
         if not self.audio_driver:   # API returns 0 on error (not None)
             self.audio_driver = None
-        # else:   # print some info
-            # psize = self.setting_getint('audio.period-size')
-            # nper = self.setting_getint('audio.periods')
-            # print 'audio.period-size:', psize.value, 'audio.periods:', nper.value, 'latency:', nper.value * psize.value * 1000 / 44100, 'msec'
 
     def delete(self):              # release all memory
         if self.audio_driver is not None:
@@ -133,12 +152,12 @@ class Synth:            # interface for the FluidSynth synthesizer
         return F.fluid_synth_set_chorus(c_void_p(self.synth), nr, c_double(level), c_double(speed), c_double(depth_ms), type)
 
     def set_reverb_level(self, level):                     # set the amount of reverb (0-127) on all midi channels
-        n = F.fluid_synth_count_midi_channels(self.synth)
+        n = F.fluid_synth_count_midi_channels(c_void_p(self.synth))
         for chan in range(n):
             F.fluid_synth_cc(c_void_p(self.synth), chan, 91, level) # midi control change #91 == reverb level
 
     def set_chorus_level(self, level):                     # set the amount of chorus (0-127) on all midi channels
-        n = F.fluid_synth_count_midi_channels(self.synth)
+        n = F.fluid_synth_count_midi_channels(c_void_p(self.synth))
         for chan in range(n):
             F.fluid_synth_cc(c_void_p(self.synth), chan, 93, level) # midi control change #93 == chorus level
 
@@ -147,11 +166,10 @@ class Synth:            # interface for the FluidSynth synthesizer
 
     def set_buffer(self, size=0, driver=None):
         if self.audio_driver is not None:   # remove current audio driver
-            F.delete_fluid_audio_driver(self.audio_driver)
+            F.delete_fluid_audio_driver(c_void_p(self.audio_driver))
         if size:
             self.setting_setint('audio.period-size', size)
         self.start(driver)   # create new driver
-
 
 class Player:               # interface for the FluidSynth internal midi player
     LOOP_INFINITELY = -1
