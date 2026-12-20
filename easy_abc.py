@@ -4493,9 +4493,11 @@ class MainFrame(wx.Frame):
                 self.mc = None
                 
         #FAU:MIDIPLAY: on Mac add the ability to interface to System Midi Synth via mplay in case fluidsynth not available or not configured with soundfont
+        self.uses_mplay = False
         if wx.Platform == "__WXMAC__" and self.mc is None:
             try:
                 self.mc = MPlaySMFPlayer(self)
+                self.uses_mplay = True
             except:
                 error_msg = "Error on loading SMF Midi Player"
                 self.mc = None
@@ -5307,8 +5309,8 @@ class MainFrame(wx.Frame):
             if self.mc.is_playing:
                 self.started_playing = True
                 
-                if wx.Platform == "__WXMAC__": #FAU:MIDIPLAY: Used to give the hand to MIDI player
-                    delta = self.mc.IdlePlay()
+                if wx.Platform == "__WXMAC__" and self.uses_mplay: #FAU:MIDIPLAY: Used to give the hand to MIDI player
+                    #delta = self.mc.IdlePlay()
                     #print(self.mc.get_songinfo)
                     if delta == 0:
                         if self.loop_midi_playback:

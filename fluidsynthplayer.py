@@ -5,6 +5,7 @@ import io
 import os.path
 import time
 import sys
+import wave
 PY3 = sys.version_info.major > 2
 from midiplayer import MidiPlayer
 import fluidsynth as F
@@ -47,6 +48,8 @@ class FluidSynthPlayer(MidiPlayer):
         self.pause_time = 0       # resume playing at time == 0
         if os.path.exists(path):
             success = self.p.add(path)           # add file to playlist
+            self.fs.set_reverb_level(70)
+            self.fs.set_chorus_level(25)
             self.OnAfterLoad.fire()
             return True
         return False
@@ -65,6 +68,8 @@ class FluidSynthPlayer(MidiPlayer):
             self.pending_soundfont = None
 
         self.p.play(self.pause_time)
+        self.fs.set_reverb_level(70)
+        self.fs.set_chorus_level(25)
         self.pause_time = 0
         self.duration_in_ticks = self.p.get_length()
 
@@ -89,21 +94,41 @@ class FluidSynthPlayer(MidiPlayer):
         return ticks
 
     def render_to_file(self, midi_path, output_path):
-        fs = F.Synth(gain=1.0, bsize=2048, output_path=output_path)
-        soundfont_path = self.pending_soundfont
-        if not soundfont_path:
-            soundfont_path = self.soundfont_path
-        sfid = fs.sfload(soundfont_path)
-        if sfid < 0:
-            return 0     # not a sf2 file
-        fs.program_select(0, sfid, 0, 0)
-        player = F.Player(fs)   # make a new one
-        player.add(midi_path)
-        player.play()
-        samples = player.renderLoop()
-        # print(samples)
-        player.delete()
-        fs.delete()
+        soundfont_path = self.pending_soundfont or self.soundfont_path
+        is_mac = sys.platform == 'darwin'
+        render_target = output_path + '.raw' if is_mac else output_path
+
+        fs = F.Synth(gain=1.0, bsize=2048, output_path=render_target)
+        try:
+            sfid = fs.sfload(soundfont_path)
+            if sfid < 0:
+                return 0  # not a sf2 file
+            fs.program_select(0, sfid, 0, 0)
+            player = F.Player(fs)
+            try:
+                player.add(midi_path)
+                player.play()
+                player.renderLoop()
+            finally:
+                player.delete()
+        finally:
+            fs.delete()
+
+        if is_mac:
+            try:
+                with open(render_target, 'rb') as raw_f, wave.open(output_path, 'wb') as wf:
+                    wf.setnchannels(2)
+                    wf.setsampwidth(2)   # 16 bits signé little-endian
+                    wf.setframerate(44100)
+                    while True:
+                        chunk = raw_f.read(65536)
+                        if not chunk:
+                            break
+                        wf.writeframes(chunk)
+            finally:
+                if os.path.exists(render_target):
+                    os.remove(render_target)
+        return 1
 
     def dispose(self):             # free some memory
         self.p.delete()
