@@ -673,5 +673,6 @@ different panes. Tie/untie option added for notes. Broken rhythm
 In addition adding github actions to build macos, linux and windows binaries
 
 1.4.x.x
+- New: Add Highland bagpipe embellishment shortcuts (petebr) (see jwdj/EasyABC#153)
 - Fixed: Selection on music pane is not selecting complete chord to play (aupfred) (see aupfred/EasyABC#42)
 - Fixed: When zoom, the follow is not properly working (aupfred) (see aupfred/EasyABC#38)
