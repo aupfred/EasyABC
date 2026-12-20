@@ -210,6 +210,45 @@ from abc_tune import *
 
 import easyabc_colors
 
+# doubling to insert, chosen by the melody note that follows the caret
+pipe_doublings = {
+    'a': '{ag}',
+    'g': '{gf}',
+    'f': '{fg}',
+    'e': '{gef}',
+    'd': '{gde}',
+    'c': '{gcd}',
+    'B': '{gBd}',
+    'A': '{gAd}',
+    'G': '{gGd}',
+}
+
+# strike to insert, chosen by the melody note that follows the caret
+pipe_strikes = {
+    'a': ['{g}'],
+    'g': ['{f}'],
+    'f': ['{e}'],
+    'e': ['{A}', '{geA}', '{gefeA}'],
+    'd': ['{G}', '{gdG}', '{gdedG}'],
+    'c': ['{G}', '{gcG}', '{gcecG}'],
+    'B': ['{G}', '{gBG}', '{gBeBG}'],
+    'A': ['{G}', '{gAeAG}'],
+}
+
+# Highland bagpipe embellishments inserted from the Edit menu or by shortcut
+pipe_embellishments = [
+    # (menu label, shortcut, abc)
+    # abc is a string, a list of variants cycled by pressing the shortcut again,
+    # or a dict choosing the string/variants by the melody note that follows the caret
+    ('Grace note (g, d, e, a)', 'Ctrl+Shift+1', ['{g}', '{d}', '{e}', '{a}']),
+    ('Doubling',                'Ctrl+Shift+2', pipe_doublings),
+    ('Strike',                  'Ctrl+Shift+3', pipe_strikes),
+    ('Taorluath',               'Ctrl+Shift+4', '{GdGe}'),
+    ('Grip',                    'Ctrl+Shift+5', '{GdG}'),
+    ('Throw on D',              'Ctrl+Shift+6', {'d': '{Gdc}'}),
+    ('Birl',                    'Ctrl+Shift+7', ['{gAGAG}', '{AGAG}', '{GAG}']),
+]
+
 control_margin = 6
 default_midi_volume = 96
 default_midi_pan = 64
@@ -4991,16 +5030,30 @@ class MainFrame(wx.Frame):
                 temp = text.replace('\r\n', ' \n').replace('\r', '\n')  # re.sub(r'\r\n|\r', '\n', text)
                 line_start_offset = [m.start(0) for m in re.finditer(r'(?m)^', temp)]
 
-                selected_note_offsets = []
-                offset_chord = 0
+                selected_note_offsets = set()
+
                 for (_, _, abc_row, abc_col, desc) in self.selected_note_descs:
                     abc_row -= num_header_lines
-                    note_offset = line_start_offset[abc_row-1]+abc_col
+                    note_offset = line_start_offset[abc_row - 1] + abc_col
                     if text[note_offset] == '[':
-                        offset_chord += 1
-                    if text[note_offset+offset_chord+1] == ']':
-                        offset_chord = 0
-                    selected_note_offsets.append(note_offset+offset_chord)
+                        note_offset += 1
+                    selected_note_offsets.add(note_offset)
+
+                # Expand to complete chord
+                expanded_offsets = set(selected_note_offsets)
+                for start_offset, end_offset, _ in notes:
+                    if not any(start_offset <= p < end_offset for p in selected_note_offsets):
+                        continue
+                    open_pos = text.rfind('[', 0, start_offset)
+                    close_pos = text.rfind(']', 0, start_offset)
+                    if open_pos > close_pos:
+                        chord_end = text.find(']', start_offset)
+                        if chord_end != -1:
+                            for other_start, other_end, _ in notes:
+                                if open_pos < other_start < chord_end:
+                                    expanded_offsets.add(other_start)
+
+                selected_note_offsets = expanded_offsets
 
                 unselected_note_offsets = [(start_offset, end_offset) for (start_offset, end_offset, _) in notes if not any(p for p in selected_note_offsets if start_offset <= p < end_offset)]
                 unselected_note_offsets.sort()
@@ -5048,6 +5101,29 @@ class MainFrame(wx.Frame):
 
         num_header_lines += 0  # due to some oddity in newer versions of abcm2ps
         return (num_header_lines, first_note_line_index)
+
+    def _expand_selection_to_chord(self, text, start, end):
+        """
+        Expand selection to complete chord.
+        """
+
+        # Selection starts inside a chord
+        prev_open = text.rfind('[', 0, start + 1)
+        prev_close = text.rfind(']', 0, start + 1)
+
+        if prev_open > prev_close:
+            start = prev_open
+
+        # Selection ends inside a chord
+        prev_open = text.rfind('[', 0, end + 1)
+        prev_close = text.rfind(']', 0, end + 1)
+
+        if prev_open > prev_close:
+            next_close = text.find(']', end)
+            if next_close != -1:
+                end = next_close + 1
+
+        return start, end
 
     def OnNoteSelectionChangedDesc(self, selected_note_indices, close_note_index=None, active_note_index=None):
         self.Raise()
@@ -5107,9 +5183,19 @@ class MainFrame(wx.Frame):
                         p2 += 1
 
                     # if the selection starts at a [ character and ends before the ] character, then extend it to the latter
-                    first_char = self.editor.GetTextRange(p1, p1+1)
-                    if first_char == '[' and ']' in text and text.index(']') >= p2-p1:
-                        p2 = p1 + text.index(']') + 1
+                    tune_text = self.editor.GetTextRange(position, end_position)
+
+                    rel_p1 = p1 - position
+                    rel_p2 = p2 - position
+
+                    rel_p1, rel_p2 = self._expand_selection_to_chord(
+                        tune_text,
+                        rel_p1,
+                        rel_p2
+                    )
+
+                    p1 = position + rel_p1
+                    p2 = position + rel_p2
 
                     # clip the positions to the start and end of the tune (for safety)
                     p1, p2 = [min(max(p, position), end_position) for p in (p1, p2)]
@@ -5404,9 +5490,9 @@ class MainFrame(wx.Frame):
 
         # turning pages and going to next line has to be done slighty earlier
         if self.mc.unit_is_midi_tick:
-            future_offset = offset + 480  # one quarter note should do
+            future_offset = offset + 240  # reduced to avoid change of line too early
         else:
-            future_offset = offset + 300  # 0.3 seconds should do
+            future_offset = offset + 100  # reduced to 0.1 seconds instead of 0.3 seconds should do
         future_time_slice = self.future_time_slice
 
         if future_time_slice is None or not (future_time_slice.start <= future_offset < future_time_slice.stop):
@@ -5426,7 +5512,7 @@ class MainFrame(wx.Frame):
                 if future_time_slice.page != self.current_page_index:
                     self.select_page(future_time_slice.page)
                     self.scroll_to_notes(self.music_pane.current_page, future_time_slice.indices)
-                elif future_time_slice.svg_row != self.last_played_svg_row and future_time_slice.indices:
+                elif future_time_slice.indices: #future_time_slice.svg_row != self.last_played_svg_row and future_time_slice.indices:
                     self.last_played_svg_row = future_time_slice.svg_row
                     self.scroll_to_notes(self.music_pane.current_page, future_time_slice.indices)
             except:
@@ -6490,6 +6576,54 @@ class MainFrame(wx.Frame):
         self.AddTextWithUndo(item.GetHelp())
         self.refresh_tunes()
 
+    def InsertPipeEmbellishment(self, abc):
+        editor = self.editor
+        p1 = editor.GetSelectionStart()
+        line_start = editor.PositionFromLine(editor.LineFromPosition(p1))
+        line = editor.GetTextRange(line_start, editor.GetLineEndPosition(editor.LineFromPosition(p1)))
+        if re.match(r'[A-Za-z+]:|%', line):
+            return  # not in music code (field, lyrics or comment line)
+
+        editor.BeginUndoAction()
+        # replace a grace group directly before the caret instead of stacking a second one
+        m = re.search(r'\{[^{}]*\}$', editor.GetTextRange(line_start, p1))
+        if m:
+            editor.SetSelection(line_start + m.start(), p1)
+        else:
+            editor.SetSelection(p1, p1)
+        if not isinstance(abc, str):
+            # list of variants: if one is already there, move on to the next one
+            variants = abc
+            abc = variants[0]
+            if m and m.group(0) in variants:
+                abc = variants[(variants.index(m.group(0)) + 1) % len(variants)]
+        editor.ReplaceSelection(abc)
+        editor.EndUndoAction()
+        self.refresh_tunes()
+
+    def OnInsertPipeEmbellishment(self, abc):
+        if isinstance(abc, dict):
+            self.insert_pipe_embellishment_for_next_note(abc)
+        else:
+            self.InsertPipeEmbellishment(abc)
+
+    def insert_pipe_embellishment_for_next_note(self, embellishments_by_note):
+        editor = self.editor
+        p1 = editor.GetSelectionStart()
+        line_end = editor.GetLineEndPosition(editor.LineFromPosition(p1))
+        # next melody note, skipping a grace group, decorations and accidentals in front of it
+        m = re.match(r'\s*(\{[^{}]*\})?\s*(?:![^!]*!|"[^"]*"|[.~HLMOPSTuv]\s*)*[_=^]*([A-Ga-g])',
+                     editor.GetTextRange(p1, line_end))
+        abc = embellishments_by_note.get(m.group(2)) if m else None
+        if not abc:
+            wx.Bell()
+            return
+        if m.group(1):
+            # caret is in front of an existing grace group: replace that group
+            p1 += m.end(1)
+        editor.SetSelection(p1, p1)
+        self.InsertPipeEmbellishment(abc)
+
     # 1.3.6.3 [JWDJ] 2015-3 centralized enabling of play button
     def update_play_button(self):
         if self.mc is not None or self.settings['midiplayer_path']:
@@ -7088,6 +7222,11 @@ class MainFrame(wx.Frame):
                     (_('Note ornaments'), self.popup_ornaments),
                     (_('Directions'), self.popup_directions), # 1.3.6.1 [SS] 2015-01-22
                     (_('Dynamics'), self.popup_dynamics)]),
+                (_("Insert pipe &embellishment"), [
+                    (_(label) + '\t' + shortcut,
+                     abc if isinstance(abc, str) else _('depends on the next note') if isinstance(abc, dict) else ' / '.join(abc),
+                     lambda e, abc=abc: self.OnInsertPipeEmbellishment(abc))
+                    for label, shortcut, abc in pipe_embellishments]),
                 (),
                 (_("&Transpose"), transpose_menu),
                 (_("&Change note length"), [
@@ -7828,12 +7967,14 @@ class MainFrame(wx.Frame):
         if closest_xy is not None:
             if select_closest_note:
                 wx.CallAfter(self.music_pane.redraw)
-            self.scroll_music_pane(*closest_xy)
+            # FAU: Need to apply zoom before calling scroll_music_pane as the Follow_Score is already having coordinates with zoom
+            x, y = closest_xy
+            x = self.zoom_factor*x
+            y = self.zoom_factor*y
+            self.scroll_music_pane(x, y)
 
     def scroll_music_pane(self, x, y):
-        #FAU: Scroll function need to take into account the zoom factor
-        x = self.zoom_factor*x
-        y = self.zoom_factor*y
+        # x and y shall take into account the zoom
         sx, sy = self.music_pane.CalcUnscrolledPosition((0, 0))
         vw, vh = self.music_pane.VirtualSize
         w, h = self.music_pane.ClientSize
@@ -8435,7 +8576,8 @@ class MainFrame(wx.Frame):
 
     def GrayUngray(self, evt=None):
         editMenu = self.GetMenuBar().GetMenu(1)
-        undo, redo, _, cut, copy, paste, delete, _, insert_symbol, _, transpose, note_length, align_bars, _, find, _, findnext, replace, _, selectall = editMenu.GetMenuItems()
+        #undo, redo, _, cut, copy, paste, delete, _, insert_symbol, _, transpose, note_length, align_bars, _, find, _, findnext, replace, _, selectall = editMenu.GetMenuItems()
+        undo, redo = list(editMenu.GetMenuItems())[:2]
         undo.Enable(self.editor.CanUndo())
         redo.Enable(self.editor.CanRedo())
 
@@ -8492,6 +8634,29 @@ class MainFrame(wx.Frame):
         self.manager.UnInit()
         self.Destroy()
 
+    def is_measure_complete_at_position(self, abc, pos):
+        '''
+        Helper function to verify whether the measure is complete.
+        Todo: combine with what is already done for the automatic addition of bar measure in the type assistant feature
+        '''
+        abc_up_to_pos = abc[:pos]
+
+        start_offset = max(
+            [0] +
+            [m.end(0) for m in bar_and_voice_overlay_sep.finditer(abc_up_to_pos)]
+        )
+
+        measure_text = abc_up_to_pos[start_offset:]
+
+        metre, default_len = self.get_metre_and_default_length(abc_up_to_pos)
+
+        if re.match(r'^[XZ]\d*$', measure_text):
+            duration = metre
+        else:
+            duration = get_bar_length(measure_text, default_len, metre)
+
+        return duration == metre
+
     def PlayMidi(self, remove_repeats=False):
         global execmessages # 1.3.6 [SS] 2014-11-11
         tune, abc = self.GetAbcToPlay()
@@ -8500,8 +8665,22 @@ class MainFrame(wx.Frame):
 
         execmessages = u''
         if remove_repeats or (len(self.selected_note_indices) > 2):
-            abc = abc.replace('|:', '').replace(':|', '').replace('::', '')
+            #FAU: Do not remove as it might break the measure length and the play by abc2midi
+            #abc = abc.replace('|:', '').replace(':|', '').replace('::', '')
             execmessages += '\n*removing repeats*'
+            for match in reversed(list(re.finditer(r'\|:|:\||::', abc))):
+                pos = match.start()
+
+                # FAU: Ensure replace by 2 characters to keep same length
+                replacement = '| '
+                if not self.is_measure_complete_at_position(abc, pos):
+                    replacement = '  '
+
+                abc = (
+                    abc[:match.start()] +
+                    replacement +
+                    abc[match.end():]
+                )
 
         tempo_multiplier = self.get_tempo_multiplier()
 
