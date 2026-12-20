@@ -671,3 +671,6 @@ different panes. Tie/untie option added for notes. Broken rhythm
 - Fixed: Gchord pattern of the settings was always reset to default (aupfred)
 
 In addition adding github actions to build macos, linux and windows binaries
+
+1.4.x.x
+- Fixed: Midi playing rework on macOS to be in a thread (aupfred #45)

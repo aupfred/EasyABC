@@ -132,10 +132,6 @@ class FluidSynthPlayer(MidiPlayer):
     def unit_is_midi_tick(self):
         return True
 
-    @property
-    def loop_midi_playback(self):
-        return self._loop_midi_playback
-
     def set_loop_midi_playback(self, value):
         self._loop_midi_playback = value
         if value:

@@ -2400,46 +2400,46 @@ class AbcFileSettingsFrame(wx.Panel):
 
     def change_path_for_control(self, control, path):
         name = self.control_to_name[control]
-        setting_name = '%s_path' % name
-        self.settings[setting_name] = path
-        if isinstance(control, wx.ComboBox):
-            setting_name_choices = '%s_path_choices' % name
-            paths = self.append_exe(path, control.Items)
-            self.settings[setting_name_choices] = '|'.join(paths)
-        # 1.3.6.4 [SS] 2015-05-26
-        self.statusbar.SetStatusText(setting_name + ' was updated to '+ path)
-        on_changed = self.afterchanged.get(setting_name)
-        if on_changed is not None:
-            on_changed(path)
-
-    def change_path_for_control(self, control, path):
-        name = self.control_to_name[control]
         setting_name = f"{name}_path"
+        entry = next(e for e in self.needed_path_entries if e.name == name)
+        has_default = entry.add_default   # FAU: only abcm2ps/abc2midi/abc2abc/midi2abc do have a default path
 
         # If user clears the path → use default path
         if not path.strip():
-            default_path = get_default_path_for_executable(name)
-            self.settings[setting_name] = default_path
+            if has_default:
+                default_path = get_default_path_for_executable(name)
+                self.settings[setting_name] = default_path
+                # Do NOT modify path_choices
+                # Do NOT delete history
+                # Do NOT append anything
+                default_label = _("[default]")
+                control.SetValue(f"{default_path}   {default_label}")
+                # Apply style for default value
+                font = control.GetFont()
+                font.SetStyle(wx.FONTSTYLE_ITALIC)
+                control.SetFont(font)
+                control.SetForegroundColour(wx.Colour(120, 120, 120))
+                self.statusbar.SetStatusText(setting_name + " reset to default: " + default_path)
+            else:
+                # FAU: gs, ffmpeg, midiplayer, soundfont : empty = no default path,
+                # default are manage by services (mplay sur Mac, etc.)
+                self.settings[setting_name] = ''
+                font = control.GetFont()
+                font.SetStyle(wx.FONTSTYLE_NORMAL)
+                control.SetFont(font)
+                control.SetForegroundColour(wx.NullColour)
+                self.statusbar.SetStatusText(setting_name + " cleared")
 
-            # Do NOT modify path_choices
-            # Do NOT delete history
-            # Do NOT append anything
-            default_label=_("[default]")
-            control.SetValue(f"{default_path}   {default_label}")
-            # Apply style for default value
-            font = control.GetFont()
-            font.SetStyle(wx.FONTSTYLE_ITALIC)
-            control.SetFont(font)
-            control.SetForegroundColour(wx.Colour(120,120,120))
-
-            self.statusbar.SetStatusText(setting_name + " reset to default: " + default_path)
+            on_changed = self.afterchanged.get(setting_name)
+            if on_changed is not None:
+                on_changed(self.settings[setting_name])
             return
 
+        # Normal case: user selects a path
         font = control.GetFont()
         font.SetStyle(wx.FONTSTYLE_NORMAL)
         control.SetFont(font)
         control.SetForegroundColour(wx.NullColour)
-        # Normal case: user selects a path
         self.settings[setting_name] = path
 
         if isinstance(control, wx.ComboBox):
@@ -2452,19 +2452,27 @@ class AbcFileSettingsFrame(wx.Panel):
         on_changed = self.afterchanged.get(setting_name)
         if on_changed is not None:
             on_changed(path)
- 
+
     def midiplayer_changed(self, path):
         app = wx.GetApp()
-        app.frame.update_play_button() # 1.3.6.3 [JWDJ] 2015-04-21 playbutton enabling centralized
+        app.SwitchMidiPlayers()
+        frame = app.GetTopWindow()
+        if frame is not None:
+            frame.update_play_button()
 
     def soundfont_changed(self, sf2_path):
-        try:
-            if os.path.exists(sf2_path):
-                wait = wx.BusyCursor()
-                self.mc.set_soundfont(sf2_path)         # load another sound font
-                del wait
-        except:
-            pass
+        if fluidsynth_available and os.path.exists(sf2_path):
+            # reload if fluidsynth available
+            for frame in wx.GetApp().GetAllFrames():
+                try:
+                    wait = wx.BusyCursor()
+                    frame.mc.set_soundfont(sf2_path)
+                    del wait
+                except Exception:
+                    frame.switch_midi_player()
+                    pass
+        else:
+            wx.GetApp().SwitchMidiPlayers()
 
     def On_Chk_IncludeHeader(self, event):
         self.settings['abc_include_file_header'] = self.chkIncludeHeader.GetValue()
@@ -2482,11 +2490,10 @@ class AbcFileSettingsFrame(wx.Panel):
                                _("Proceed?"), wx.ICON_QUESTION | wx.OK | wx.CANCEL)
         if result == wx.OK:
             for entry in self.needed_path_entries:
-                setting_name = '%s_choices' % entry.name
-                if setting_name in self.settings:
-                    del self.settings[setting_name] # 1.3.6.3 [JWDJ] clean up unwanted paths
+                setting_name = f"{entry.name}_path_choices"
+                self.settings.pop(setting_name, None)
 
-            frame = app._frames[0]
+            frame = wx.GetApp().GetAllFrames()[0]
             frame.restore_settings()
             frame.settingsbook.Show(False)
             frame.settingsbook.Destroy()
@@ -2504,16 +2511,6 @@ class AbcFileSettingsFrame(wx.Panel):
             if path and os.path.exists(path):
                 result.append(path)
         return result
-
-#FAU 20240107: redundant function with get_default_path_for_executables
-#    def get_default_path(self, executable):
-#        if wx.Platform == "__WXMSW__":
-#            return os.path.join(cwd, 'bin', '%s.exe' % executable)
-#        elif wx.Platform == "__WXMAC__":
-#            return os.path.join(cwd, 'bin', executable)
-#        else:
-#            return os.path.join(cwd, 'bin', executable)
-
 
 # p09 this was derived from the Abcm2psSettingsFrame. Now it is a separate page in the
 # wx.notebook. 2014-10-14 [SS]
@@ -4471,53 +4468,8 @@ class MainFrame(wx.Frame):
 
         self.setup_menus()
         self.setup_toolbar()
-        self.mc = None
 
-        if platform.system() == 'Windows':
-            default_soundfont_path = get_application_path() + '\\sound\\FluidR3_GM.sf2'
-        else:
-            default_soundfont_path = '/usr/share/sounds/sf2/FluidR3_GM.sf2'
-
-        soundfont_path = settings.get('soundfont_path', default_soundfont_path)
-        self.uses_fluidsynth = False
-        if fluidsynth_available and soundfont_path and os.path.exists(soundfont_path):
-            try:
-                init_soundfont_path = os.path.join(application_path, 'sound', 'example.sf2')
-                if not os.path.exists(init_soundfont_path):
-                    init_soundfont_path = soundfont_path
-                self.mc = FluidSynthPlayer(init_soundfont_path)
-                self.uses_fluidsynth = True
-                self.mc.set_soundfont(soundfont_path, load_on_play=True)
-            except Exception as e:
-                error_msg = traceback.format_exc()
-                self.mc = None
-                
-        #FAU:MIDIPLAY: on Mac add the ability to interface to System Midi Synth via mplay in case fluidsynth not available or not configured with soundfont
-        if wx.Platform == "__WXMAC__" and self.mc is None:
-            try:
-                self.mc = MPlaySMFPlayer(self)
-            except:
-                error_msg = "Error on loading SMF Midi Player"
-                self.mc = None
-
-        if self.mc is None:
-            try:
-                backend = None
-                from wxmediaplayer import WxMediaPlayer
-                #FAU:MIDIPLAY:The Quicktime interface do not manage MIDI File on latest version of Mac so keep only possibility on Windows
-                #if wx.Platform == "__WXMAC__":
-                #    backend = wx.media.MEDIABACKEND_QUICKTIME
-                #elif wx.Platform == "__WXMSW__":
-                if wx.Platform == "__WXMSW__":
-                    if platform.release() == 'XP':
-                        backend = wx.media.MEDIABACKEND_DIRECTSHOW
-                    else:
-                        backend = wx.media.MEDIABACKEND_WMP10
-                self.mc = WxMediaPlayer(self, backend)
-            except NotImplementedError:
-                from midiplayer import DummyMidiPlayer
-                self.mc = DummyMidiPlayer()  # if media player not supported on this platform
-
+        self.mc = self.create_midi_player()
         self.started_playing = False
 
         self.mc.OnAfterLoad += self.OnMediaLoaded
@@ -4664,6 +4616,103 @@ class MainFrame(wx.Frame):
         execmessages = _('You are running {0} on {1}').format(program_name, wx.Platform)
         execmessages += '\n' + _('You can get the latest version on') + ' https://sourceforge.net/projects/easyabc/'
 
+    def create_midi_player(self):
+        """FAU:MIDIPLAY: build the MIDI player from current settings.
+        Priority: fluidsynth (if soundfont configured) > mplay (Mac) > wx media > dummy."""
+        if platform.system() == 'Windows':
+            default_soundfont_path = get_application_path() + '\\sound\\FluidR3_GM.sf2'
+        elif platform.system() == 'Darwin':
+            default_soundfont_path = ''
+        else:
+            default_soundfont_path = '/usr/share/sounds/sf2/FluidR3_GM.sf2'
+        soundfont_path = self.settings.get('soundfont_path', default_soundfont_path)
+
+        # fluidsynth
+        if fluidsynth_available and soundfont_path and os.path.exists(soundfont_path):
+            mc = None
+            try:
+                init_soundfont_path = os.path.join(application_path, 'sound', 'example.sf2')
+                if not os.path.exists(init_soundfont_path):
+                    init_soundfont_path = soundfont_path
+                mc = FluidSynthPlayer(init_soundfont_path)
+                mc.set_soundfont(soundfont_path, load_on_play=True)
+                self.uses_fluidsynth = True
+                self.uses_mplay = False
+                return mc
+            except Exception:
+                error_msg = traceback.format_exc()
+                tb_text = traceback.format_exc()
+                log_unexpected_error(tb_text)
+                self.player_fallback_messages.append(
+                    _('FluidSynth player failed to load, falling back to the default MIDI player') +
+                    '\n' + tb_text)
+                # delete mc has not fully initialised
+                if mc is not None:
+                    try:
+                        mc.dispose()
+                    except Exception:
+                        pass
+
+        # mplay (Mac only)
+        self.uses_fluidsynth = False
+        if wx.Platform == "__WXMAC__":
+            try:
+                mc = MPlaySMFPlayer(self)
+                self.uses_mplay = True
+                return mc
+            except Exception:
+                error_msg = "Error on loading SMF Midi Player"
+                tb_text = "MPlay SMF player init failed\n" + traceback.format_exc()
+                log_unexpected_error(tb_text)
+                self.player_fallback_messages.append(tb_text)
+
+        self.uses_mplay = False
+        # wx media player / dummy
+        try:
+            backend = None
+            from wxmediaplayer import WxMediaPlayer
+            if wx.Platform == "__WXMSW__":
+                if platform.release() == 'XP':
+                    backend = wx.media.MEDIABACKEND_DIRECTSHOW
+                else:
+                    backend = wx.media.MEDIABACKEND_WMP10
+            return WxMediaPlayer(self, backend)
+        except NotImplementedError:
+            from midiplayer import DummyMidiPlayer
+            return DummyMidiPlayer()
+
+    def switch_midi_player(self):
+        """FAU:MIDIPLAY: replace the current player at runtime, keeping state."""
+        if self.mc is None:
+            return
+        was_playing = self.mc.is_playing
+        self.play_timer.Stop()
+        try:
+            self.mc.Stop()          # mplay: allnotesoff + device close
+        except Exception:
+            pass
+        try:
+            self.mc.dispose()       # no-op for most players, exists in MidiPlayer
+        except Exception:
+            pass
+        # detach old hooks to avoid double-firing on the old object
+        try:
+            self.mc.OnAfterLoad -= self.OnMediaLoaded
+            self.mc.OnAfterStop -= self.OnAfterStop
+        except Exception:
+            pass
+
+        self.mc = self.create_midi_player()
+        self.mc.OnAfterLoad += self.OnMediaLoaded
+        self.mc.OnAfterStop += self.OnAfterStop
+
+        # loop flag for mplay (thread mode)
+        try:
+            self.mc.loop_midi_playback = self.loop_midi_playback
+        except AttributeError:
+            pass
+
+        self.update_play_button()
 
     def ShowWelcomeFrame(self, event=None):
         dlg = WelcomeFrame(self)
@@ -5128,9 +5177,10 @@ class MainFrame(wx.Frame):
             evt.Skip()
 
     def play(self):
-        self.play_timer.Start(50)
         if self.settings.get('follow_score', False) and self.current_page_index != 0:
             self.select_page(0)
+        self.mc.loop_midi_playback = self.loop_midi_playback  # FAU:MIDIPLAY
+        self.play_timer.Start(50)  # timer is now limited to UI: slider + follow score
         wx.CallAfter(self.mc.Play)
 
     def stop_playing(self):
@@ -5303,32 +5353,19 @@ class MainFrame(wx.Frame):
             evt.Skip()
 
     def OnPlayTimer(self, evt):
+        """FAU:MIDIPLAY: the play timer is managing the UI to follow the score and update slider position"""
         if not self.is_closed:
             if self.mc.is_playing:
                 self.started_playing = True
-                
-                if wx.Platform == "__WXMAC__": #FAU:MIDIPLAY: Used to give the hand to MIDI player
-                    delta = self.mc.IdlePlay()
-                    #print(self.mc.get_songinfo)
-                    if delta == 0:
-                        if self.loop_midi_playback:
-                            self.mc.Seek(0)
-                        else:
-                            self.mc.is_play_started = False
-                
                 offset = self.mc.Tell()
                 if offset >= self.progress_slider.Max:
                     length = self.mc.Length()
-                    self.progress_slider.SetRange(0, int(length)) #FAU:MIDIPLAY: mplay might return a float. thus forcing an int
-                
+                    self.progress_slider.SetRange(0, int(length))
                 if self.settings.get('follow_score', False):
                     self.queue_number_follow_score += 1
-                    queue_number = self.queue_number_follow_score
-                    #wx.CallLater(1, self.FollowScore, offset, queue_number) #[EPO] 2018-11-20  first arg 0 causes exception
-                    self.FollowScore(offset, queue_number)
-                
+                    self.FollowScore(offset, self.queue_number_follow_score)
                 self.progress_slider.SetValue(offset)
-            elif self.started_playing and not self.mc.is_paused: #and self.uses_fluidsynth 
+            elif self.started_playing and not self.mc.is_paused:
                 self.started_playing = False
                 wx.CallLater(500, self.OnAfterStop)
 
@@ -5477,7 +5514,7 @@ class MainFrame(wx.Frame):
         self.play_bitmap = play_svg_bundle.GetBitmap(wx.Size(24, 24))
         #self.play_bitmap = wx.Image(os.path.join(image_path, 'toolbar_play.png')).ConvertToBitmap()
         pause_svg_bundle = wx.BitmapBundle.FromSVGFile(os.path.join(image_path, 'toolbar-pause.svg'), wx.Size(24, 24))
-        self.pause_bitmap = play_svg_bundle.GetBitmap(wx.Size(24, 24))
+        self.pause_bitmap = pause_svg_bundle.GetBitmap(wx.Size(24, 24))
         #self.pause_bitmap = wx.Image(os.path.join(image_path, 'toolbar_pause.png')).ConvertToBitmap()
         self.play_button = play = platebtn.PlateButton(self.toolbar, self.id_play, "", self.play_bitmap, style=button_style)
         stop_svg_bundle = wx.BitmapBundle.FromSVGFile(os.path.join(image_path, 'toolbar-stop.svg'), wx.Size(24, 24))
@@ -9869,6 +9906,14 @@ class MyApp(wx.App):
                 return f
         return None
 
+    def SwitchMidiPlayers(self):
+        """FAU:MIDIPLAY: settings changed, rebuild the player of every frame"""
+        for frame in self.GetAllFrames():
+            try:
+                frame.switch_midi_player()
+            except Exception:
+                log_unexpected_error(traceback.format_exc())
+
     def OpenOrActivate(self, filename):
         """Open File or activate the frame containing the file."""
         frame = self.FindFrameForFile(filename)
@@ -9942,11 +9987,7 @@ class MyApp(wx.App):
             
             path = None
             if len(sys.argv) > 1:
-                if sys.version_info >= (3,0,0): #FAU 20210101: In Python3 there isn't anymore the decode.
-                    args = sys.argv
-                else:
-                    fse = sys.getfilesystemencoding()
-                    args = [arg.decode(fse) for arg in sys.argv]
+                args = sys.argv
 
                 i = 0
                 while i < len(args):
