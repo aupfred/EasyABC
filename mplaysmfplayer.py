@@ -11,6 +11,7 @@ import wx
 import wx.media
 import time
 import sys
+import threading
 PY3 = sys.version_info.major > 2
 from midiplayer import MidiPlayer
 from mplay.smf_easyabc import read, play, fileinfo, songinfo, beatinfo, lyrics, chordinfo, \
@@ -28,28 +29,36 @@ if sys.platform == 'darwin':
 class MPlaySMFPlayer(MidiPlayer):
     def __init__(self, parent_window=None, backend=None):
         super(MPlaySMFPlayer, self).__init__()
-
-        #self.win = win
-        #self.midi = read(path)
         self.device = midiDevice()
-        #self.muted = 16 * [False]
-        #self.solo = 16 * [False]
-        #self.width = width
-        #self.height = height
-        #self.button = False
-        #self.selection = None
         self.pause = False
         self.midi_file = None
-        
         self.is_play_started = False
-        #self.loop_midi_playback = False
+        self.is_really_playing = False
         self.__PlaybackRate = 1.0
+        #FAU:MIDIPLAY: thread + flag for the loop playback (to be set before play)
+        self.loop_midi_playback = False
+        self._play_thread = None
 
-
-        #parent_window.Bind(wx.media.EVT_MEDIA_LOADED, self.OnMediaLoaded)
-        # Bind other event to be sure to act on the first one that occurs (evenif they should be almost at the same time)
-        #parent_window.Bind(wx.media.EVT_MEDIA_FINISHED, self.OnMediaFinished)
-        #parent_window.Bind(wx.media.EVT_MEDIA_STOP, self.OnMediaStop)
+    def _play_loop(self):
+        """Main loop to play midi in a thread independently from UI.
+        the MIDI rendering is not depending on the ui event management."""
+        while self.is_play_started:
+            if self.pause:
+                time.sleep(0.01)
+                continue
+            try:
+                delta = play(self.midi_file, self.device, True)
+            except Exception:
+                delta = 0
+            if not self.is_play_started:      # Stop() requested need to exit
+                break
+            if delta == 0:                    # End of tune
+                if self.loop_midi_playback:
+                    self.Seek(0)
+                    continue
+                self.is_play_started = False
+                self.is_really_playing = False
+                break
 
     def Load(self, path):
         if os.path.exists(path):
@@ -59,18 +68,19 @@ class MPlaySMFPlayer(MidiPlayer):
             return True
         return False
 
+
     def Play(self):
-        #if self.is_really_playing:
-        #    return 0.04
         if not self.is_play_started:
-            delta = play(self.midi_file, self.device, False)
             self.is_play_started = True
-            return delta
+            self._play_thread = threading.Thread(target=self._play_loop, daemon=True)
+            self._play_thread.start()
+            return 0
         else:
             self.Pause()
             return 0.04
 
     #FAU 20201229: Function is added to allow playing on timer Play() is used to keep same interface for EasyABC for the pause feature
+    #FAU 20261220: Shall not be used anymore as going to play loop
     def IdlePlay(self):
         if self.is_playing:
             delta = play(self.midi_file, self.device, False)
@@ -86,17 +96,18 @@ class MPlaySMFPlayer(MidiPlayer):
         self.pause = not self.pause
 
     def Stop(self):
-        if self.midi_file ==None:
+        if self.midi_file is None:
             return
         self.is_play_started = False
+        self.is_really_playing = False
         setsong(self.midi_file, action='exit')
         self.pause = False
 
     def Seek(self, time):
-        if time > self.Length() or time < 0:
+        if self.midi_file is None or time > self.Length() or time < 0:
             return
         setsong(self.midi_file, goto=time)
-        
+
     def Length(self):
         return self.midi_file.playing_time-960
 
@@ -132,7 +143,4 @@ class MPlaySMFPlayer(MidiPlayer):
     @property
     def get_songinfo(self):
         return songinfo(self.midi_file)
-    
-    
-
 

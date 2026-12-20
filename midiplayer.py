@@ -40,6 +40,10 @@ class MidiPlayer(object):
     def loop_midi_playback(self):
         return self._loop_midi_playback
 
+    @loop_midi_playback.setter
+    def loop_midi_playback(self, value):
+        self._loop_midi_playback = value
+
     def set_loop_midi_playback(self, value):
         self._loop_midi_playback = value
 

@@ -163,6 +163,7 @@ class SMF:
         self.bpm = 120
         #FAU 20201229: multibpm added for EasyABC
         self.multibpm = 1.0
+        self.stop_requested = False
         self.playing_time = 0
         self.line = self.text = ''
         self.chord = ''
@@ -501,6 +502,7 @@ class SMF:
             self.gotosongposition(beat)
         elif 'action' in info:
             if info['action'] == 'exit':
+                self.stop_requested = True      # FAU: need to report play to exit
                 for ch in range(16):
                     self.allnotesoff(ch)
                 self.device.close()
@@ -569,6 +571,11 @@ class SMF:
         if self.pause != 0:
             return 0.04
         for ev in self.ev[self.next:]:
+            if self.stop_requested:             # FAU: stop requested thus exit
+                self.stop_requested = False
+                return 0
+            if self.pause != 0:             # FAU: pause demandée en cours de lecture
+                return 0.04
             (at, message, byte1, byte2) = ev
             now = time() - self.elapsed_time
             while at > now * self.division * 1000000 / self.tempo:
