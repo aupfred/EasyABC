@@ -13,9 +13,6 @@
 #    You should have received a copy of the GNU Lesser General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import sys
-PY3 = sys.version_info >= (3,0,0)
-
 class ABCStyler:
     def __init__(self, styled_text_ctrl):
         self.e = styled_text_ctrl
@@ -78,7 +75,6 @@ class ABCStyler:
         STYLE_ORNAMENT_PLUS = self.STYLE_ORNAMENT_PLUS
         STYLE_ORNAMENT = self.STYLE_ORNAMENT
         STYLE_LYRICS = self.STYLE_LYRICS
-        STYLE_CHORD = self.STYLE_CHORD
         style_changers = self.style_changers
         style_per_char = self.style_per_char
         style_keepers = self.style_keepers
@@ -104,23 +100,31 @@ class ABCStyler:
         ch = chr(get_char_at(i))
 
         buffer_pos = start + 1
-        #FAU: In some case of end of line / end of file might end up with a a styles[count] pointing out of range.
+        #FAU: In some case of end of line / end of file might end up with a styles[count] pointing out of range.
         #FAU: Add +1 in buffer_size
-        #buffer_size = min(100000, end-start)
         buffer_size = min(100000, end-start+1)
         styles = bytearray(buffer_size)
         style_changer = None
         style_keeper = None
         while True:
             count = 0
-            next_buffer = get_text_range(buffer_pos, min(buffer_pos + buffer_size, text_length))
-            if PY3:
-                next_buffer = list(map(chr, next_buffer))
+            next_buffer = list(map(chr, get_text_range(buffer_pos, min(buffer_pos + buffer_size, text_length))))
             buffer_pos += len(next_buffer)
             if buffer_pos >= text_length:
-                if not PY3:
-                    next_buffer = list(next_buffer)
                 next_buffer.append('\x00')  # add a dummy character so the last actual character gets processed too
+            #FAU: When investigating potential cause of error like
+            #FAU: File "D:\a\EasyABC\EasyABC\abc_styler.py", line 199, in OnStyleNeeded
+            #FAU: IndexError: bytearray index out of range
+            #FAU: It appears that it might be related to the CRLF on Windows with 2 characters
+            #FAU: It might endup in trying to add a character out of the buffer_size
+            #FAU: (the dummy '\x00' is appended on top of a full-size chunk).
+            #FAU: This happens when start + 1 + buffer_size == text_length,
+            #FAU: typically end == text_length - 2 on Windows CRLF files when styling the
+            #FAU: last line of a document ending with \r\n. Grow the buffer instead of
+            #FAU: writing out of range.
+            if len(next_buffer) > buffer_size:
+                buffer_size = len(next_buffer)
+                styles = bytearray(buffer_size)
             for chNext in next_buffer:
                 if (not style_changer or ch in style_changer) and (not style_keeper or not ch in style_keeper):
                     style_changer = None
