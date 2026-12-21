@@ -4708,6 +4708,13 @@ class MainFrame(wx.Frame):
         self.mc.OnAfterStop += self.OnAfterStop
         self.play_music_thread = None
 
+        #FAU: on macOS if vlc is present try to use it to export without going via fluidsynth+ffmpeg
+        self.uses_vlc = False
+        if sys.platform == "darwin":
+            vlc_binary = "/Applications/VLC.app/Contents/MacOS/VLC"
+            if os.path.exists(vlc_binary):
+                self.uses_vlc = True
+
         # 1.3.7.3 [JWDJ] Removed wx.LC_SINGLE_SEL to enable multiselect tunes
         self.tune_list = FlexibleListCtrl(self, wx.ID_ANY, style=wx.LC_REPORT) #wx.LC_NO_HEADER)
         self.tune_list.InsertColumn(0, _('No.'), wx.LIST_FORMAT_RIGHT)
@@ -6191,19 +6198,19 @@ class MainFrame(wx.Frame):
         return False
 
     def OnExportToMP3(self, evt):
-        if self.uses_fluidsynth:
+        if self.uses_fluidsynth or self.uses_vlc:
             self.export_tunes(_('MP3 file'), '.mp3', self.export_mp3, only_selected=True)
         else:
             self.ReportFluidSynthIsMissing()
 
     def OnExportToAAC(self, evt):
-        if self.uses_fluidsynth:
+        if self.uses_fluidsynth or self.uses_vlc:
             self.export_tunes(_('AAC file'), '.m4a', self.export_aac, only_selected=True)
         else:
             self.ReportFluidSynthIsMissing()
 
     def OnExportToWave(self, evt):
-        if self.uses_fluidsynth:
+        if self.uses_fluidsynth or self.uses_vlc:
             self.export_tunes(_('Wave file'), '.wav', self.export_wave, only_selected=True)
         else:
             self.ReportFluidSynthIsMissing()
@@ -6217,8 +6224,21 @@ class MainFrame(wx.Frame):
         midi_tune = AbcToMidi(tune.abc, tune.header, self.cache_dir, self.settings, self.statusbar, tempo_multiplier)
         if midi_tune:
             try:
-                self.mc.render_to_file(midi_tune.midi_file, filepath)
-                return True
+                if self.uses_fluidsynth:
+                    self.mc.render_to_file(midi_tune.midi_file, filepath)
+                    return True
+                elif self.uses_vlc:
+                    vlc_binary = "/Applications/VLC.app/Contents/MacOS/VLC"
+                    sout_str = f"#transcode{{acodec=s16l,channels=2,samplerate=44100}}:std{{access=file,mux=wav,dst='{os.path.abspath(filepath)}'}}"
+                    cmd = [
+                        vlc_binary, "-I", "dummy", "--no-sout-video", "--sout-audio",
+                        os.path.abspath(midi_tune.midi_file), f"--sout={sout_str}", "vlc://quit"
+                    ]
+                    stdout, stderr, code = get_output_from_process(cmd)
+                    if code == 0 and os.path.exists(filepath) and os.path.getsize(filepath) > 0:
+                        return True
+                    else:
+                        raise Exception('Wav file failed to be created at {0}'.format(filepath))
             except:
                 self.statusbar.SetStatusText(_('Failed to create {0}').format(filepath))
             finally:
@@ -6233,9 +6253,9 @@ class MainFrame(wx.Frame):
 
     def export_ffmpeg(self, tune, filepath):
         global execmessages
-        ffmpeg_path = self.settings['ffmpeg_path']
+        ffmpeg_path = self.settings.get('ffmpeg_path', '')
+        base_name, ext = os.path.splitext(filepath)
         if ffmpeg_path and os.path.exists(ffmpeg_path):
-            base_name, ext = os.path.splitext(filepath)
             tmp_file = base_name + '.wav'
             if not self.export_wave(tune, tmp_file):
                 return
@@ -6258,9 +6278,38 @@ class MainFrame(wx.Frame):
 
                 if os.path.exists(tmp_file):
                     os.remove(tmp_file)
+        elif sys.platform == "darwin" and ext == ".m4a":
+            self.export_afconvert(tune, filepath)
         else:
-            dlg = wx.MessageDialog(self, _('ffmpeg was not found here. Go to settings and indicate the path'), _('Warning'), wx.OK)
-            dlg.ShowModal()
+            self.ReportFfmpegMissing()
+
+    def ReportFfmpegMissing(self):
+            wx.MessageBox(_("ffmpeg was not found here. Go to settings and indicate the path"),
+                          _("Unable to export"), wx.ICON_INFORMATION | wx.OK)
+
+    def export_afconvert(self, tune, filepath):
+        global execmessages
+        base_name, ext = os.path.splitext(filepath)
+        tmp_file = base_name + '.wav'
+        if not self.export_wave(tune, tmp_file):
+            return
+
+        if os.path.exists(tmp_file):
+            cmd = ['afconvert', '-f', 'm4af', '-d', 'aac', tmp_file]
+
+            if os.path.exists(filepath):
+                os.remove(filepath)
+            execmessages += '\nafconvert\n' + " ".join(cmd)
+            stdout_value, stderr_value, returncode = get_output_from_process(cmd)
+            if returncode != 0:
+                execmessages += stderr_value
+                execmessages += stdout_value
+                print(stderr_value)
+                print(stdout_value)
+                print(returncode)
+
+            if os.path.exists(tmp_file):
+                os.remove(tmp_file)
 
     #Add an export all tunes to individual PDF option
     def OnExportAllPDFFiles(self, evt):
