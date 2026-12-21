@@ -46,14 +46,33 @@ if platform.system() == 'Windows':
         lib = fluidsynth_lib_path + '\\libfluidsynth-2.dll'
     lib_locations = [lib]
 elif platform.system() == 'Darwin':
-    base_dir = getattr(sys, '_MEIPASS', get_application_path())
+    lib_names = ('libfluidsynth.3.dylib', 'libfluidsynth.3.6.4.dylib')
+    search_dirs = []
+
+    if getattr(sys, 'frozen', None):
+        resource_path = os.environ.get('RESOURCEPATH')
+        if resource_path:
+            # py2app: RESOURCEPATH is pointing to EasyABC.app/Contents/Resources
+            contents_dir = os.path.dirname(resource_path)
+        else:
+            # PyInstaller: sys.executable is pointing to EasyABC.app/Contents/MacOS/MonApp
+            contents_dir = os.path.dirname(os.path.dirname(sys.executable))
+        search_dirs.append(os.path.join(contents_dir, 'Frameworks'))
+
+    if hasattr(sys, '_MEIPASS'):
+        search_dirs.append(sys._MEIPASS)
+
+    base_dir = get_application_path()
+    search_dirs.extend([
+        base_dir,
+        os.path.join(base_dir, 'bin'),
+        os.path.join(base_dir, 'bin', 'fluidsynth'),
+        os.path.dirname(os.path.abspath(__file__)),
+    ])
+
     lib_locations = [
-        os.path.join(base_dir, 'libfluidsynth.3.6.4.dylib'),
-        os.path.join(base_dir, 'bin', 'libfluidsynth.3.6.4.dylib'),
-        os.path.join(base_dir, 'bin', 'fluidsynth', 'libfluidsynth.3.6.4.dylib'),
-        os.path.join(os.path.dirname(os.path.abspath(__file__)), 'libfluidsynth.3.6.4.dylib'),
-        'libfluidsynth.3.6.4.dylib',
-    ]
+        os.path.join(d, name) for d in search_dirs for name in lib_names
+    ] + list(lib_names)
 else:
     lib_locations = ['./libfluidsynth.so.3', 'libfluidsynth.so.3', './libfluidsynth.so.2', 'libfluidsynth.so.2']
 

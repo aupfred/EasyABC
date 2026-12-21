@@ -118,6 +118,20 @@ jobs:
           done
           cp -v "$SRC"/abcm2ps "$SRC"/abc2abc "$SRC"/abc2midi "$SRC"/midi2abc bin/
 
+          if [ -f "bin/mac_universal2/libfluidsynth.3.dylib" ]; then
+            lipo -info bin/mac_universal2/libfluidsynth.3.dylib
+            otool -L bin/mac_universal2/libfluidsynth.3.dylib | grep -E "/opt/|/usr/local/" \
+              && { echo "ERROR: fluidsynth dylib has non-system deps" >&2; exit 1; } || true
+            for arch in arm64 x86_64; do
+              minos=$(otool -arch $arch -l bin/mac_universal2/libfluidsynth.3.dylib \
+                | awk '/LC_BUILD_VERSION/{f=1} f && /minos/{print $2; exit}')
+              [ "$minos" = "11.0" ] || { echo "ERROR: libfluidsynth ($arch): minos=$minos, expected 11.0" >&2; exit 1; }
+            done
+            cp -v "$SRC"/libfluidsynth.3.dylib bin/
+          else
+            echo "libfluidsynth.3.dylib: not committed (FluidSynth playback not bundled)"
+          fi
+
       # ------------------------------------------------------------------
       # Helpers, maintenance path: rebuild from official sources in CI.
       # ------------------------------------------------------------------

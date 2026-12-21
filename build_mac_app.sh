@@ -58,6 +58,17 @@ fi
 echo "Helpers content:"
 ls -lh "$APP/Contents/Helpers"
 
+echo "== Bundling FluidSynth =="
+FS_LIB="${BIN_DIR}/libfluidsynth.3.dylib"
+if [ -f "$FS_LIB" ]; then
+    mkdir -p "$APP/Contents/Frameworks"
+    cp "$FS_LIB" "$APP/Contents/Frameworks/"
+    echo "fluidsynth: included"
+    ls -lh "$APP/Contents/Frameworks"
+else
+    echo "fluidsynth: not included (FluidSynth MIDI playback unavailable)"
+fi
+
 echo "== Removing quarantine =="
 xattr -cr "$APP"
 

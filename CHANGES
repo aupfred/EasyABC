@@ -675,6 +675,7 @@ In addition adding github actions to build macos, linux and windows binaries
 1.4.x.x
 - New: Add Highland bagpipe embellishment shortcuts (petebr) (see jwdj/EasyABC#153)
 - New: Add support of fluidsynth on macOS (aupfred) (see aupfred/EasyABC#46)
+- New: Include universal2 libfluidsynth.3.dylib in macos build (see aupfred/EasyABC#46)
 - Improved: Midi playing rework on macOS to be in a thread (aupfred/EasyABC#45)
 - Fixed: When zoom, the follow is not properly working (aupfred) (see aupfred/EasyABC#38)
 - Fixed: Selection on music pane is not selecting complete chord to play (aupfred) (see aupfred/EasyABC#42)
