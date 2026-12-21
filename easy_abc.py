@@ -677,6 +677,196 @@ def launch_file(filepath):
         subprocess.call(('xdg-open', filepath))
     return True
 
+# FAU the following is added to normalize key signatures not managed by abcm2ps and abc2midi as not fully compliant to abc standard
+EXPLICIT_ACCIDENTAL_RE = re.compile(r'([_^#=]{1,2})([A-Ga-g])')
+
+# Detect Key Signatures
+# Examples :
+#   C
+#   Am
+#   Gmix
+#   Ddor
+#   F#
+#   Bb
+#   none
+#   HP
+#   Hp
+BASE_KEY_RE = re.compile(
+    r'''
+    ^
+    (
+        [A-G]            # Tonic
+        (?:[#b])?        # accidentals
+        [A-Za-z]*        # mode
+        |
+        none
+        |
+        None
+        |
+        HP
+        |
+        Hp
+    )
+    (?=\s|$)
+    ''',
+    re.VERBOSE
+)
+
+
+def split_comment(line):
+    """
+    Split line in Key signature and then comments.
+    """
+
+    in_string = False
+
+    for i, c in enumerate(line):
+        if c == '"':
+            in_string = not in_string
+
+        elif c == '%' and not in_string:
+            return line[:i], line[i:]
+
+    return line, ''
+
+
+def normalize_explicit_accidental(sign, note):
+    """
+    Normalise explicit accidentals as ABC standard.
+
+    Sharps:
+        ^f ^c ^g ^d ^A ^e ^B
+
+    Flats:
+        _B _e _A _d _G _c _F
+    """
+
+    note = note.upper()
+
+    if sign == '##':
+        sign = '^^'
+    elif sign == '#':
+        sign = '^'
+
+    if sign in ('^', '^^'):
+        mapping = {
+            'F': 'f',
+            'C': 'c',
+            'G': 'g',
+            'D': 'd',
+            'A': 'A',
+            'E': 'e',
+            'B': 'B',
+        }
+        return sign + mapping.get(note, note)
+
+    if sign in ('_', '__'):
+        mapping = {
+            'B': 'B',
+            'E': 'e',
+            'A': 'A',
+            'D': 'd',
+            'd': 'd',
+            'G': 'G',
+            'C': 'c',
+            'F': 'F',
+        }
+        return sign + mapping.get(note, note)
+
+    if sign in ('=', '=='):
+        mapping = {
+            'F': 'f',
+            'C': 'c',
+            'G': 'g',
+            'D': 'd',
+            'A': 'A',
+            'E': 'e',
+            'B': 'B',
+        }
+        return '=' + mapping.get(note, note)
+
+    return sign + note
+
+
+def normalize_key_signature_line(line):
+    """
+    Normalise the K: line.
+
+    Examples :
+        K:_b
+            -> K:C exp _B
+
+        K:#f
+            -> K:C exp ^f
+
+        K:^F
+            -> K:C exp ^f
+
+        K:C_B
+            -> K:C exp _B
+
+        K:G middle=d _E
+            -> K:G middle=d exp _e
+
+        K:Am _B
+            -> K:Am exp _B
+    """
+
+    if not line.startswith('K:'):
+        return line
+
+    body, comment = split_comment(line)
+
+    content = body[2:].strip()
+
+    if not EXPLICIT_ACCIDENTAL_RE.search(content):
+        return line
+
+    content = EXPLICIT_ACCIDENTAL_RE.sub(
+        lambda m: normalize_explicit_accidental(
+            m.group(1),
+            m.group(2)
+        ),
+        content
+    )
+
+    # Add C if not tonic detected
+    if not BASE_KEY_RE.match(content):
+        content = 'C ' + content
+
+    # Add exp if not present
+    if not re.search(r'\bexp\b', content):
+
+        accidental_match = EXPLICIT_ACCIDENTAL_RE.search(content)
+
+        if accidental_match:
+            pos = accidental_match.start()
+            content = (
+                content[:pos].rstrip()
+                + ' exp '
+                + content[pos:]
+            )
+
+    content = re.sub(r'\s+', ' ', content).strip()
+
+    return f'K:{content}{comment}'
+
+
+def normalize_key_signatures(abc_text):
+    """
+    Normalise all K: lines of ABC code.
+    """
+    lines = abc_text.splitlines()
+
+    for i, line in enumerate(lines):
+        stripped = line.lstrip()
+        if stripped.startswith('%'):
+            continue
+        lines[i] = normalize_key_signature_line(line)
+
+    return '\n'.join(lines)
+#FAU end of helper function to normalize key signatures.
+
 def remove_non_note_fragments(abc, exclude_grace_notes=False):
     ''' remove parts of the ABC which is not notes or bar symbols by replacing them by spaces (in order to preserve offsets) '''
 
@@ -948,6 +1138,7 @@ def process_abc_code(settings, abc_code, header, minimal_processing=False, tempo
         abc_code = change_abc_tempo(abc_code, tempo_multiplier)
 
     abc_code = process_MCM(abc_code)
+    abc_code = normalize_key_signatures(abc_code)
 
     # 1.3.6.3 [JWdJ] 2015-04-22 fixing newlines to part of process_abc_code
     abc_code = re.sub(r'\r\n|\r', '\n', abc_code)  ## TEST
@@ -1580,6 +1771,8 @@ def process_abc_for_midi(abc_code, header, cache_dir, settings, tempo_multiplier
                 abclines.insert(0, line)
                 break
         abc_code = os.linesep.join(abclines) # put it back together
+
+    abc_code = normalize_key_signatures(abc_code)
 
     #### for debugging
     #Write temporary abc_file (for debug purpose)
