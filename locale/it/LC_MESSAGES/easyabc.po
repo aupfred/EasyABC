@@ -99,11 +99,15 @@ msgstr "Semibemolle"
 
 #: tune_actions.py:469
 msgid "Sharp and a half"
-msgstr "Sesquidiesis"
+msgstr "Diesis e mezzo"
+# !!! MODIFICATO - è un termine che nessuno usa più
+# msgstr "Sesquidiesis"
 
 #: tune_actions.py:470
 msgid "Flat and a half"
-msgstr "Sesquibemolle"
+msgstr "Bemolle e mezzo"
+# !!! MODIFICATO - è un termine che nessuno usa più
+#msgstr "Sesquibemolle"
 
 #: tune_actions.py:473
 msgid "Change accidental"
@@ -1620,8 +1624,7 @@ msgstr "Nessun file creato, impossibile continuare"
 
 #: easy_abc.py:1811
 msgid "Abc2midi reported an error. As Midi file exist, continue..."
-msgstr ""
-"Abc2midi ha segnalato un errore. Dato che il file MIDI esiste, continuo..."
+msgstr "Abc2midi ha segnalato un errore. Dato che il file MIDI esiste, continuo..."
 
 #: easy_abc.py:1895
 #, python-format
@@ -1842,7 +1845,9 @@ msgstr "Ignora corone"
 
 #: easy_abc.py:2792
 msgid "No Grace Notes"
-msgstr "Escludi acciaccature"
+msgstr "Escludi abbellimenti"
+# !!! MODIFICATO
+# msgstr "Escludi acciaccature"
 
 #: easy_abc.py:2793
 msgid "Barfly Mode"
@@ -3440,7 +3445,7 @@ msgstr ""
 
 #: easy_abc.py:7819
 msgid "Clear cache?"
-msgstr "Pulisci la cache ?"
+msgstr "Pulisci la cache?"
 
 #: easy_abc.py:7833
 #, python-format
@@ -3755,6 +3760,8 @@ msgid "fortissimo"
 msgstr "fortissimo"
 
 #: tune_elements.py:209
+# !!! parola inesistente?
+# !!! forse "fortissimissimo"
 msgid "fortississimo"
 msgstr "fortississimo"
 
@@ -3839,11 +3846,15 @@ msgstr ""
 
 #: tune_elements.py:234
 msgid "sustain pedal down"
-msgstr "pedale di risonanza abbassato"
+msgstr "pedale abbassato"
+# !!! COMMENTATO
+# msgstr "pedale di risonanza abbassato"
 
 #: tune_elements.py:235
 msgid "sustain pedal up"
-msgstr "pedale di risonanza rilasciato"
+msgstr "pedale rilasciato"
+# !!! COMMENTATO
+# msgstr "pedale di risonanza rilasciato"
 
 #: tune_elements.py:236
 msgid "editorial accidental above note"
