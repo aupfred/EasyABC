@@ -10,7 +10,7 @@
 
 #define MyAppName "EasyABC"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.4.0.0"
+  #define MyAppVersion "1.4.1.0"
 #endif
 #define MyAppPublisher "Frédéric Aupépin"
 #define MyAppURL "easyabc.sourceforge.net"
@@ -39,6 +39,10 @@ OutputBaseFilename=EasyABC-{#MyAppVersion}
 Compression=lzma
 SolidCompression=yes
 UninstallDisplayIcon={app}\{#MyAppExeName}
+; For 64 bits the following options can be activated. For now not activated as some helpers might still be 32bits
+; This would avoid to install in Program Files (x86)
+; ArchitecturesAllowed=x64compatible
+; ArchitecturesInstallIn64BitMode=x64compatible
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -64,7 +68,9 @@ Source: "{#MyBuildFolder}\gpl-license.txt"; DestDir: "{app}"; Flags: ignoreversi
 Source: "{#MyBuildFolder}\reference.txt"; DestDir: "{app}"; Flags: ignoreversion
 ; Source: "{#MyBuildFolder}\python3.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MyBuildFolder}\python313.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#MyBuildFolder}\VCRUNTIME140.dll"; DestDir: "{app}"; Flags: ignoreversion
+; Source: "{#MyBuildFolder}\VCRUNTIME140.dll"; DestDir: "{app}"; Flags: ignoreversion
+; Need to include all dll not only the VCRUNTIME140.dll
+Source: "{#MyBuildFolder}\*.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MyBuildFolder}\lib\*"; DestDir: "{app}\lib"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#MyBuildFolder}\bin\*"; DestDir: "{app}\bin\"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#MyBuildFolder}\docs\*"; DestDir: "{app}\docs\"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -72,6 +78,8 @@ Source: "{#MyBuildFolder}\img\*"; DestDir: "{app}\img\"; Flags: ignoreversion re
 Source: "{#MyBuildFolder}\locale\*"; DestDir: "{app}\locale\"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#MyBuildFolder}\sound\*"; DestDir: "{app}\sound\"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
+; Redistribuable Microsoft VC++ x64 (used only at installation step)
+; Source: "vc_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
@@ -79,4 +87,6 @@ Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{commondesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
+; Prepare in case for integration of VC++
+; Filename: "{tmp}\vc_redist.x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "Installing Microsoft Visual C++ Redistributable..."; Flags: waituntilterminated
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
