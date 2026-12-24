@@ -7048,6 +7048,7 @@ class MainFrame(wx.Frame):
 
     def OnOpen(self, evt):
         wildcard = _("ABC file") + " (*.abc;*.txt;*.mcm)|*.abc;*.txt;*.mcm|" + \
+                   _("MusicXML file") + " (*.xml;*.mxl;*.musicxml)|*.xml;*.mxl;*.musicxml|"  + \
                    _('Any file') + " (*.*)|*"
         dlg = wx.FileDialog(
             self, message=_("Open ABC file"),
@@ -7055,10 +7056,10 @@ class MainFrame(wx.Frame):
         try:
             if dlg.ShowModal() == wx.ID_OK:
                 if not self.editor.GetModify() and not self.current_file:     # if a new unmodified document
-                    self.load(dlg.GetPath())
+                    self.load_or_import(dlg.GetPath())
                 else:
                     frame = self.OnNew()
-                    frame.load(dlg.GetPath())
+                    frame.load_or_import(dlg.GetPath())
         finally:
             dlg.Destroy() # 1.3.6.3 [JWDJ] 2015-04-21 always clean up dialog window
 
