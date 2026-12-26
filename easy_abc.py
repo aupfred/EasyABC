@@ -2285,9 +2285,9 @@ class RecordThread(threading.Thread):
             else:
                 note, start, end = self.notes.pop(0)
                 start = self.quantize_swinged_16th(start)
-                quantized_notes.append((note, start, end))
+                quantized_notes.append([note, start, end])
 
-        for n1, n2 in zip(self.notes[0:-1], self.notes[1:]):
+        for n1, n2 in zip(quantized_notes[0:-1], quantized_notes[1:]):
             n1[2] = n2[1]  # end of first is set to start of next note
 
         # quantize the end of the last note so that it ends at an even bar
@@ -2298,11 +2298,11 @@ class RecordThread(threading.Thread):
                 bar_length = float(self.metre_1) / 2
             else:
                 raise Exception('unknown metre')
-            (note, start, end) = quantized_notes.pop()
+            note, start, end = quantized_notes.pop()
             end = (int(end / bar_length) + 1) * bar_length     # set the end to be at the end of the bar
-            quantized_notes.append((note, start, end))
+            quantized_notes.append([note, start, end])
 
-        self.notes = [Note(start, end, note) for (note, start, end) in quantized_notes]
+        self.notes = [Note(start, end, note) for note, start, end in quantized_notes]
 
     def abort(self):
         self._want_abort = True
