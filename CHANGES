@@ -687,3 +687,4 @@ In addition adding github actions to build macos, linux and windows binaries
 - Fixed: Replace repeats by bar measure or remove (see issue aupfred/EasyABC#43) (aupfred) 
 - Fixed: Font-size standard for Windows and Linux and increased on mac (aupfred)
 - Fixed: Add a control on the styler to better manage CRLF case (see aupfred/EasyABC#39)
+- Fixed: Midi recording not working properly (see aupfred/EasyABC#59, #61 and #63)

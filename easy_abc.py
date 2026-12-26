@@ -9750,7 +9750,7 @@ class MainFrame(wx.Frame):
     def handle_midi_conversion(self, filename=None, notes=None):
         global execmessages
         midi2abc_path = self.settings.get('midi2abc_path')
-        if midi2abc_path and os.path.exists(midi2abc_path):
+        if filename and midi2abc_path and os.path.exists(midi2abc_path):
             cmd = [midi2abc_path, '-f', filename]
             execmessages += '\nMidiToAbc\n' + " ".join(cmd)
             stdout_value, stderr_value, returncode = get_output_from_process(cmd)
