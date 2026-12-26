@@ -176,23 +176,18 @@ if wx.Platform == "__WXMSW__":
     #import win32api
     #import win32process
 
+old_stdout = sys.stdout
+devnull = open(os.devnull, 'w')
 try:
-    old_stdout = sys.stdout
-    sys.stdout = open(os.devnull, 'w')
-    if wx.Platform == "__WXMAC__":
-        import pygame.midi as pypm
-        pypm.init()
-    else:
-        import pygame
-        import pygame.pypm as pypm
-        pypm.Initialize()
-except ImportError:
-    try:
-        import pypm
-    except ImportError:
-        sys.stderr.write('Warning: pygame/pypm module not found. Recording midi will not work\n')
+    sys.stdout = devnull
+    import pygame.midi as pypm
+    pypm.init()
+except Exception as e:
+    pypm = None
+    sys.stderr.write(f'Warning: pygame.midi unavailable ({e}). Recording midi will not work\n')
 finally:
     sys.stdout = old_stdout
+    devnull.close()
 
 from easyabc_dialogs import WelcomeFrame, AboutFrame, EasyAbcDocFrame
 
@@ -2164,10 +2159,7 @@ class RecordThread(threading.Thread):
 
     @property
     def midi_in_poll(self):
-        if wx.Platform == "__WXMAC__":
-            return self.midi_in.poll()
-        else:
-            return self.midi_in.Poll()
+        return self.midi_in.poll()
 
     def number_to_note(self, number):
         notes = ['c', 'c#', 'd', 'd#', 'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'b']
@@ -2198,15 +2190,9 @@ class RecordThread(threading.Thread):
 
                 time_offset = self.timedelta_microseconds(datetime.now() - start_time)
                 if self.midi_in_poll:
-                    if wx.Platform == "__WXMAC__":
-                        data = self.midi_in.read(1)
-                    else:
-                        data = self.midi_in.Read(1) # read only 1 message at a time
+                    data = self.midi_in.read(1) # read only 1 message at a time
                     if self.midi_out is not None:
-                        if wx.Platform == "__WXMAC__":
-                            self.midi_out.write(data)
-                        else:
-                            self.midi_out.Write(data)
+                        self.midi_out.write(data)
                     cmd = data[0][0][0] >> 4
                     midi_note = data[0][0][1]
                     midi_note_velocity = data[0][0][2]
@@ -2220,17 +2206,10 @@ class RecordThread(threading.Thread):
                         self.notes.append([midi_note, start, end])
                         #print('note-off', midi_note, float(time_offset)/self.beat_duration)
 
-
         finally:
-            if wx.Platform == "__WXMAC__":
-                self.midi_in.close()
-            else:
-                self.midi_in.Close()
+            self.midi_in.close()
             if self.midi_out is not None:
-                if wx.Platform == "__WXMAC__":
-                    self.midi_out.close()
-                else:
-                    self.midi_out.Close()
+                self.midi_out.close()
             self.is_running = False
         self.quantize()
         wx.PostEvent(self._notify_window, RecordStopEvent(-1, self.notes))
@@ -3201,26 +3180,26 @@ class MidiSettingsFrame(wx.Dialog):
         inputDeviceIDs = [None]
         outputDevices = [_('None')]
         outputDeviceIDs = [None]
-        if 'pypm' in globals():
-            if wx.Platform == "__WXMAC__":
-                n = pypm.get_count()
-            else:
-                n = pypm.CountDevices()
+        if pypm is not None:
+            if not pypm.get_init():
+                pypm.init()
+            n = pypm.get_count()
         else:
             n = 0
         for i in range(n):
-            if wx.Platform == "__WXMAC__":
-                interface, name, input, output, opened = pypm.get_device_info(i)
+            interface, name, is_input, is_output, opened = pypm.get_device_info(i)
+
+            if isinstance(name, bytes):
                 try:
-                    name = str(name,'utf-8')
-                except:
-                    name = str(name,'mac_roman')
-            else:
-                interface, name, input, output, opened = pypm.GetDeviceInfo(i)
-            if input:
+                    name = name.decode("utf-8")
+                except UnicodeDecodeError:
+                    name = name.decode("mac_roman", errors="replace")
+
+            if is_input:
                 inputDevices.append(name)
                 inputDeviceIDs.append(i)
-            elif output:
+
+            if is_output:
                 outputDevices.append(name)
                 outputDeviceIDs.append(i)
         self.inputDeviceIDs = inputDeviceIDs

@@ -682,6 +682,7 @@ In addition adding github actions to build macos, linux and windows binaries
 - Improved: Midi playing rework on macOS to be in a thread (aupfred/EasyABC#45)
 - Improved: Opening an xml file will automatically call the import (aupfred) (aupfred/EasyABC#56)
 - Improved: German (bomm) and Italian (bomm & guido) translations updated
+- Improved: Move to same API on all 3 platforms for pygame / pygame-ce (aupfred) (aupfred/EasyABC#57)
 - Fixed: When zoom, the follow is not properly working (aupfred) (see aupfred/EasyABC#38)
 - Fixed: Selection on music pane is not selecting complete chord to play (aupfred) (see aupfred/EasyABC#42)
 - Fixed: Replace repeats by bar measure or remove (see issue aupfred/EasyABC#43) (aupfred) 
