@@ -2188,6 +2188,8 @@ class RecordThread(threading.Thread):
                             wx.CallAfter(self.tick2.Play)
                         i += 1 #FAU: 20210102: One tick was missing the first time so incrementing i after the tick
 
+                if self._want_abort:
+                    break
                 time_offset = self.timedelta_microseconds(datetime.now() - start_time)
                 if self.midi_in_poll:
                     data = self.midi_in.read(1) # read only 1 message at a time
@@ -5578,7 +5580,16 @@ class MainFrame(wx.Frame):
             midi_out_device_ID = self.settings.get('midi_device_out', None)
             if midi_in_device_ID is not None:
                 metre_1, metre_2 = list(map(int, self.settings['record_metre'].split('/')))
-                self.record_thread = RecordThread(self, midi_in_device_ID, midi_out_device_ID, metre_1, metre_2, bpm = self.settings['record_bpm'])
+
+                # Force a quit and init to make sure device ID is available again
+                if pypm.get_init():
+                    pypm.quit()
+                pypm.init()
+                # print("DEBUG MIDI IN ID:", repr(midi_in_device_ID), "COUNT:", pypm.get_count())
+                # for dev_i in range(pypm.get_count()):
+                #     print("  DEV", dev_i, pypm.get_device_info(dev_i))
+
+                self.record_thread = RecordThread(self, int(midi_in_device_ID), midi_out_device_ID, metre_1, metre_2, bpm = self.settings['record_bpm'])
                 self.record_thread.daemon = True
                 self.record_thread.start()
 
