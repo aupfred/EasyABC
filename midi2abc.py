@@ -1,6 +1,7 @@
 #!/usr/bin/python
 #
 #    Copyright (C) 2011 Nils Liberg (mail: kotorinl at yahoo.co.uk)
+#    Copyright (C) 2026 Frederic Aupepin (mail: faupepin at free.fr)
 #
 #    This program is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Lesser General Public License as published by
@@ -16,6 +17,8 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
 #
+#.   New in version 0.3 (FAU):
+#    switch metre to string in midi_to_abc to propagate properly and avoid a metre of 1 instead of 4/4
 #    New in version 0.2:
 #    better handling of accidentals in keys with many flats and sharps
 
@@ -210,9 +213,10 @@ def fix_lengths(notes):
                 break
 
 
-def midi_to_abc(filename=None, notes=None, key=None, metre=Fraction(3, 4), default_len=Fraction(1, 16), bars_per_line=4, title='', source='', no_triplets=False, no_broken_rythms=False, slur_8th_pairs=False, slur_16th_pairs=False, slur_triplets=True, no_beam_breaks=False, index='1', anacrusis_notes=0):
+def midi_to_abc(filename=None, notes=None, key=None, metre='3/4', default_len=Fraction(1, 16), bars_per_line=4, title='', source='', no_triplets=False, no_broken_rythms=False, slur_8th_pairs=False, slur_16th_pairs=False, slur_triplets=True, no_beam_breaks=False, index='1', anacrusis_notes=0):
     global num_quarter_notes_per_bar
-    num_quarter_notes_per_bar = metre * 4  # int(metre * 4)
+    metre_frac = metre if isinstance(metre, Fraction) else Fraction(metre)
+    num_quarter_notes_per_bar = metre_frac * 4  # int(metre * 4)
 
     if filename and not notes:
         # read midi notes
@@ -252,7 +256,7 @@ def midi_to_abc(filename=None, notes=None, key=None, metre=Fraction(3, 4), defau
     bar_num = -1
 
     if anacrusis_notes:
-        time_shift = 4 * float(metre) - notes[anacrusis_notes].start
+        time_shift = 4 * float(metre_frac) - notes[anacrusis_notes].start
         # print notes[0].start, notes[1].start, notes[2].start
         # print 'shift', time_shift
         for n in notes:
@@ -378,7 +382,7 @@ def main(argv):
     output_filename = ''
     key = None
     default_len = Fraction(1, 16)
-    metre = Fraction(3, 4)
+    metre = '3/4'
     bars_per_line = 4
     title = ''
     source = ''
@@ -408,8 +412,9 @@ def main(argv):
                     print(usage)
                     sys.exit()
                 elif opt in ('-m', '--metre'):
-                    x, y = map(int, arg.split('/'))
-                    metre = Fraction(x, y)
+                    # x, y = map(int, arg.split('/'))
+                    # metre = Fraction(x, y)
+                    metre = arg.strip()
                 elif opt in ('-k', '--key'):
                     try:
                         k = int(arg)

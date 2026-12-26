@@ -4,7 +4,7 @@ from easyabc_version import program_version, program_name
 
 # Copyright (C) 2011-2014 Nils Liberg (mail: kotorinl at yahoo.co.uk)
 # Copyright (C) 2015-2024 Seymour Shlien (mail: fy733@ncf.ca), Jan Wybren de Jong (jw_de_jong at yahoo dot com)
-# Copyright (C) 2025-2026 Seymour Shlien (mail: fy733@ncf.ca), Jan Wybren de Jong (jw_de_jong at yahoo dot com), Frédéric Aupépin (frederic.aupepin at gmail)
+# Copyright (C) 2025-2026 Seymour Shlien (mail: fy733@ncf.ca), Jan Wybren de Jong (jw_de_jong at yahoo dot com), Frédéric Aupépin (faupepin at free.fr)
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU Lesser General Public License as published by
@@ -9764,8 +9764,9 @@ class MainFrame(wx.Frame):
             self.internal_midi_conversion(filename, notes)
 
     def internal_midi_conversion(self, filename=None, notes=None):
-        metre1, metre2 = [int(x) for x in self.settings['record_metre'].split('/')]
-        metre = Fraction(metre1, metre2)
+        metre = self.settings['record_metre']
+        metre1, metre2 = [int(x) for x in metre.split('/')]
+        #metre = Fraction(metre1, metre2)
         abcs = [midi_to_abc(filename=filename, notes=notes, metre=metre, default_len=df) for df in [Fraction(1,16), Fraction(1,8)]]
         abc = sorted(abcs, key=lambda x: len(x))[0]
 
@@ -9794,7 +9795,7 @@ class MainFrame(wx.Frame):
             if result:
                 abc = midi_to_abc(filename=filename, notes=notes,
                                              key=dlg.key.GetValue(),
-                                             metre=str2fraction(dlg.metre.GetValue()),
+                                             metre=dlg.metre.GetValue(), #str2fraction(dlg.metre.GetValue()),
                                              title=dlg.title.GetValue(),
                                              default_len=str2fraction(dlg.default_len.GetValue()),
                                              bars_per_line=int(dlg.bpl.GetValue()),
