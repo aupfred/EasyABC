@@ -45,12 +45,15 @@ import codecs
 utf8_byte_order_mark = codecs.BOM_UTF8  # chr(0xef) + chr(0xbb) + chr(0xbf) #'\xef\xbb\xbf'
 
 unichr = chr
+#FAU xrange not used anymore, replaced by range directly
 xrange = range
+#FAU unicode not used anymore the str function is used directly in python3
 def unicode(s):
     if isinstance(s, bytes):
         return s.decode()  # assumes utf-8
     return s
 max_int = sys.maxsize
+#FAU basestring not used anymore the str function is used directly in python3
 basestring = str
 
 import os, os.path
@@ -533,7 +536,7 @@ def get_output_from_process(cmd, input=None, creationflags=None, cwd=None, bufsi
     stdin_pipe = None
     if input is not None:
         stdin_pipe = subprocess.PIPE
-        if isinstance(input, basestring):
+        if isinstance(input, str):
             input = input.encode(encoding, errors)
 
     if creationflags is None:
@@ -2146,7 +2149,7 @@ class MusicUpdateThread(threading.Thread):
                     svg_files, error = abc_to_svg(abc_code, self.cache_dir, self.settings, target_file_name=file_name)
             except Abcm2psException as e:
                 # if abcm2ps crashes, then wait at least 10 seconds until next invocation
-                svg_files, error = [], unicode(e)
+                svg_files, error = [], str(e)
                 # wx.PostEvent(self.notify_window, MusicUpdateDoneEvent(-1, (svg_files, error)))
                 # time.sleep(10.0)
                 # continue
@@ -2154,7 +2157,7 @@ class MusicUpdateThread(threading.Thread):
                 # print(error_msg)
                 pass
             except Exception as e:
-                svg_files, error = [], unicode(e)
+                svg_files, error = [], str(e)
                 # error_msg = traceback.format_exc()
                 # print(error_msg)
                 pass
@@ -6087,7 +6090,7 @@ class MainFrame(wx.Frame):
         lines.append('')
         editor = self.editor
         get_line = editor.GetLine
-        for i in xrange(editor.GetLineCount()):
+        for i in range(editor.GetLineCount()):
             line = get_line(i)
             if line.startswith('X:') or line.startswith('T:'):
                 break
@@ -6796,7 +6799,7 @@ class MainFrame(wx.Frame):
             if only_selected:
                 tunes = self.GetSelectedTunes()
             else:
-                tunes = [self.GetTune(i) for i in xrange(self.tune_list.GetItemCount())]
+                tunes = [self.GetTune(i) for i in range(self.tune_list.GetItemCount())]
 
         if len(tunes) == 0:
             return
@@ -8417,7 +8420,7 @@ class MainFrame(wx.Frame):
         if found_index == -1:
             tune_list.DeselectAll()
         else:
-            index = next((i for i in xrange(tune_list.GetItemCount()) if get_item_data(i) == found_index), -1)  # list could be sorted
+            index = next((i for i in range(tune_list.GetItemCount()) if get_item_data(i) == found_index), -1)  # list could be sorted
             if index != -1:
                 if index == tune_list.GetFirstSelected():
                     self.ScrollMusicPaneToMatchEditor(select_closest_page=self.mni_auto_refresh.IsChecked())
@@ -8439,7 +8442,7 @@ class MainFrame(wx.Frame):
         xNum = 0
         editor = self.editor
         get_line = editor.GetLine
-        for line_no in xrange(editor.GetLineCount()):
+        for line_no in range(editor.GetLineCount()):
             m = tune_index_re.match(get_line(line_no))
             if m:
                 xNum = max(xNum, int(m.group(1)))
@@ -9522,7 +9525,7 @@ class MainFrame(wx.Frame):
             # 1.3.6.4 [SS] 2015-09-07
             getall = False
             get_line = self.editor.GetLine
-            for i in xrange(self.editor.GetLineCount()):
+            for i in range(self.editor.GetLineCount()):
                 line = get_line(i)
                 if line.startswith('X:') or line.startswith('T:'):
                     break
@@ -9707,7 +9710,7 @@ class MainFrame(wx.Frame):
         tunes = []
         tunes_append = tunes.append
         n = editor.GetLineCount()
-        for i in xrange(n):
+        for i in range(n):
             p = pos_from_line(i)
             try:
                 t = get_text_range(p, p+2)
