@@ -19,6 +19,9 @@
 #
 #.   New in version 0.3 (FAU):
 #    switch metre to string in midi_to_abc to propagate properly and avoid a metre of 1 instead of 4/4
+#    Review error management
+#    Review key list
+#
 #    New in version 0.2:
 #    better handling of accidentals in keys with many flats and sharps
 
@@ -74,7 +77,7 @@ class Note:
 class MidiHandler(MidiOutStream):
     def __init__(self, first_channel, last_channel):
         MidiOutStream.__init__(self)
-        self.division = None
+        self.division = 96 #FAU avoid a division by None or 0
         self.first_channel = first_channel
         self.last_channel = last_channel
         self.noteon_time = {}
@@ -87,7 +90,7 @@ class MidiHandler(MidiOutStream):
         sig = Fraction(nn, 2**dd)
 
     def header(self, format=0, nTracks=1, division=96):
-        self.division = division
+        self.division = division or 96
 
     def note_on(self, channel=0, note=0x40, velocity=0x40):
         if self.first_channel <= channel <= self.last_channel:
@@ -130,8 +133,8 @@ def duration2abc(f):
         return '/'
     elif f == Fraction(1, 4):
         return '//'
-    elif f.numerator == '1':
-        return '/%d' % f.denumerator
+    elif f.numerator == 1:
+        return '/%d' % f.denominator
     else:
         return str(f)
 
@@ -228,6 +231,9 @@ def midi_to_abc(filename=None, notes=None, key=None, metre='3/4', default_len=Fr
         raise Exception(
             'midi_to_abc needs to be passed either a filename or a notes argument')
 
+    if not notes:
+        raise ValueError('No playable MIDI notes found in the file or recording.')
+
     # sequence of Note(start, end, note)
     notes = sorted(notes, key=lambda n: n.start)
     fix_lengths(notes)
@@ -256,6 +262,9 @@ def midi_to_abc(filename=None, notes=None, key=None, metre='3/4', default_len=Fr
     bar_num = -1
 
     if anacrusis_notes:
+        if anacrusis_notes >= len(notes):
+            raise ValueError('Number of anacrusis notes exceeds total notes.')
+
         time_shift = 4 * float(metre_frac) - notes[anacrusis_notes].start
         # print notes[0].start, notes[1].start, notes[2].start
         # print 'shift', time_shift

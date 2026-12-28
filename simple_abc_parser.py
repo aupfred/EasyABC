@@ -1,4 +1,5 @@
 #    Copyright (C) 2011 Nils Liberg (mail: kotorinl at yahoo.co.uk)
+#    Copyright (C) 2026 Frederic Aupepin (mail: faupepin at free.fr)
 #
 #    This program is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Lesser General Public License as published by
@@ -17,20 +18,20 @@ from fractions import Fraction
 
 key_data = \
        {'c':  ('#', 0), 'am':  ('#', 0), 'ddor':   ('#', 0),
-        'f':  ('b', 1), 'dm':  ('b', 1), 'gdor':   ('#', 1),
-        'bb': ('b', 2), 'gm':  ('b', 2), 'cdor':   ('#', 2),
-        'eb': ('b', 3), 'cm':  ('b', 3), 'bbdor':  ('#', 3),
-        'ab': ('b', 4), 'fm':  ('b', 4), 'ebdor':  ('#', 4),
-        'db': ('b', 5), 'bbm': ('b', 5), 'abdor':  ('#', 5),
-        'gb': ('b', 6), 'ebm': ('b', 6), 'abdor':  ('#', 6),
-        'cb': ('b', 7), 'abm': ('b', 7), 'dbdor':  ('#', 7),
-        'g':  ('#', 1), 'em':  ('#', 1), 'ador':   ('#', 0),
-        'd':  ('#', 2), 'bm':  ('#', 2), 'edor':   ('#', 0),
-        'a':  ('#', 3), 'f#m': ('#', 3), 'bdor':   ('#', 0),
-        'e':  ('#', 4), 'c#m': ('#', 4), 'f#dor':  ('#', 0),
-        'b':  ('#', 5), 'g#m': ('#', 5), 'c#dor':  ('#', 0),
-        'f#': ('#', 6), 'd#m': ('#', 6), 'g#dor':  ('#', 0),
-        'c#': ('#', 7), 'a#m': ('#', 7), 'c#dor':  ('#', 0),}
+        'f':  ('b', 1), 'dm':  ('b', 1), 'gdor':   ('b', 1),
+        'bb': ('b', 2), 'gm':  ('b', 2), 'cdor':   ('b', 2),
+        'eb': ('b', 3), 'cm':  ('b', 3), 'fdor':   ('b', 3),
+        'ab': ('b', 4), 'fm':  ('b', 4), 'bbdor':  ('b', 4),
+        'db': ('b', 5), 'bbm': ('b', 5), 'ebdor':  ('b', 5),
+        'gb': ('b', 6), 'ebm': ('b', 6), 'abdor':  ('b', 6),
+        'cb': ('b', 7), 'abm': ('b', 7), 'dbdor':  ('b', 7),
+        'g':  ('#', 1), 'em':  ('#', 1), 'ador':   ('#', 1),
+        'd':  ('#', 2), 'bm':  ('#', 2), 'edor':   ('#', 2),
+        'a':  ('#', 3), 'f#m': ('#', 3), 'bdor':   ('#', 3),
+        'e':  ('#', 4), 'c#m': ('#', 4), 'f#dor':  ('#', 4),
+        'b':  ('#', 5), 'g#m': ('#', 5), 'c#dor':  ('#', 5),
+        'f#': ('#', 6), 'd#m': ('#', 6), 'g#dor':  ('#', 6),
+        'c#': ('#', 7), 'a#m': ('#', 7), 'd#dor':  ('#', 7), }
 
 def get_base_note_for_key(key):
     key = key[:2]
@@ -116,6 +117,12 @@ def get_accidentals(fifths):
 def get_accidentals_for_key(key):
     ''' returns a list of seven values corresponding to the notes in the C scale. 1 means #, -1 means b, and 0 means no change. '''
     key = key.lower().strip().strip()
+    if key.endswith('maj'):
+        key = key[:-3]
+    elif key.endswith('min'):
+        key = key[:-3] + 'm'
+    if key not in key_data:
+        raise ValueError("Unknown key signature: '%s'" % key)
     sharp_or_flat, number = key_data[key]
     # initially no of the seven notes are flat or sharp (0=neutral)
     accidentals = [0] * 7
@@ -138,15 +145,14 @@ class Note:
         ''' returns a string representation of this Note object '''
         notes = ('c', 'c#', 'd', 'd#', 'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'b')
         n = notes[self.note % 12].upper()
-        octave = self.note / 12
+        octave = self.note // 12
         if octave > 0:
             if octave >= 1:
                 n = n.lower()
             if octave > 1:
                 n = n + "'" * (octave - 1)
         elif octave < 0:
-            if abs(octave) > 1:
-                n = n + "," * abs(octave)
+            n = n + "," * abs(octave)
         return n #+ str(self.duration)
 
     def __str__(self):
