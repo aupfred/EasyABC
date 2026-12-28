@@ -1,5 +1,6 @@
 import sys
 import os, os.path
+import shutil
 
 def get_application_path():
     if getattr(sys, 'frozen', False):
@@ -64,3 +65,21 @@ def generate_temp_file_name(path, ending, replace_ending=None):
             file_exists = os.path.exists(f)
         i += 1
     return file_name
+
+
+def looks_binary(file_as_bytes):
+    chunk = file_as_bytes[:4096]
+    if b'\x00' in chunk:
+        return True
+    if chunk:
+        controls = sum(1 for b in chunk if b < 32 and b not in (9, 10, 13))
+        if controls / float(len(chunk)) > 0.30:
+            return True
+    return False
+
+def resolve_executable_path(exe_path):
+    if not exe_path:
+        return None
+    if isinstance(exe_path, bytes):
+        exe_path = exe_path.decode('utf-8', errors='replace')
+    return shutil.which(exe_path)
