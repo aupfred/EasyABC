@@ -200,6 +200,10 @@ MidiNote = namedtuple('MidiNote', 'start stop indices page svg_row')
 class AbortException(Exception): pass
 class Abcm2psException(Exception): pass
 class NWCConversionException(Exception): pass
+class MidiConversionException(Exception): pass
+class UnreadableFileError(Exception):
+    """File cannot be open or translated to ABC."""
+    pass
 
 from abc_tune import *
 
@@ -1865,11 +1869,10 @@ def change_texts_into_chords(abc):
 
 def NWCToXml(filepath, cache_dir, nwc2xml_path):
     global execmessages
-    nwc_file_path = os.path.join(cache_dir, 'temp_nwc.nwc')
-    xml_file_path = os.path.join(cache_dir, 'temp_nwc.xml')
-    if os.path.exists(xml_file_path):
-        os.remove(xml_file_path)
-    shutil.copy(filepath, nwc_file_path)
+
+    if not os.path.isfile(filepath):
+        raise NWCConversionException(
+            _('NWC file not found: %(path)s.') % {'path': filepath})
 
     if not nwc2xml_path:
         if wx.Platform == "__WXMSW__":
@@ -1879,15 +1882,43 @@ def NWCToXml(filepath, cache_dir, nwc2xml_path):
         else:
             nwc2xml_path = 'nwc2xml'
 
-    #cmd = [nwc2xml_path, '--charset=ISO-8859-1', nwc_file_path]
-    cmd = [nwc2xml_path, nwc_file_path]
-    stdout_value, stderr_value, returncode = get_output_from_process(cmd)
+    resolved_nwc2xml = resolve_executable_path(nwc2xml_path) or resolve_executable_path('nwc2xml')
+    if not resolved_nwc2xml:
+        raise NWCConversionException(
+            _('nwc2xml executable not found: %(path)s.\n'
+              'Please install it or set its path in the preferences.') % {'path': nwc2xml_path})
+
+    nwc_file_path = os.path.join(cache_dir, 'temp_nwc.nwc')
+    xml_file_path = os.path.join(cache_dir, 'temp_nwc.xml')
+    if os.path.exists(xml_file_path):
+        os.remove(xml_file_path)
+
+    try:
+        shutil.copy(filepath, nwc_file_path)
+    except OSError as e:
+        raise NWCConversionException(_('Failed to copy NWC file: %s') % e)
+
+    cmd = [resolved_nwc2xml, nwc_file_path]
+    execmessages += '\nNwc2xml\n' + " ".join(cmd)
+    try:
+        stdout_value, stderr_value, returncode = get_output_from_process(cmd, errors='replace')
+    except OSError as e:
+        raise NWCConversionException(_('Failed to start nwc2xml: %s') % e)
+
+    execmessages += '\n' + stdout_value + stderr_value
     if returncode < 0:
-        execmessages += '\n' + _('%(program)s exited abnormally (errorcode %(error)#8x)') % {'program': 'Nwc2xml', 'error': returncode & 0xffffffff}
+        execmessages += '\n' + _('%(program)s exited abnormally (errorcode %(error)#8x)') % {
+            'program': 'Nwc2xml',
+            'error': returncode & 0xffffffff
+        }
 
     if not os.path.exists(xml_file_path) or returncode != 0:
-        stderr_value = stderr_value.replace(os.path.dirname(nwc_file_path) + os.sep, '')  # simply any reference to the file path in the error message
-        raise NWCConversionException(_('Error during conversion of %(filename)s: %(error)s' % {'filename': os.path.basename(filepath), 'error': stderr_value}))
+        stderr_value = stderr_value.replace(os.path.dirname(nwc_file_path) + os.sep, '')
+        raise NWCConversionException(
+            _('Error during conversion of %(filename)s: %(error)s') % {
+                'filename': os.path.basename(filepath),
+                'error': stderr_value.strip() or _('unknown error')
+            })
     return xml_file_path
 
 
@@ -7045,11 +7076,23 @@ class MainFrame(wx.Frame):
             defaultFile="", wildcard=wildcard, style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST | wx.FD_CHANGE_DIR )
         try:
             if dlg.ShowModal() == wx.ID_OK:
-                if not self.editor.GetModify() and not self.current_file:     # if a new unmodified document
-                    self.load_or_import(dlg.GetPath())
-                else:
+                path = dlg.GetPath()
+                frame = self
+                created = False
+                if self.editor.GetModify() or self.current_file:
                     frame = self.OnNew()
-                    frame.load_or_import(dlg.GetPath())
+                    created = True
+                try:
+                    frame.load_or_import(path)
+                except UnreadableFileError:
+                    if created:
+                        frame.Destroy()   # ne pas laisser de frame vide orpheline
+                    wx.MessageBox(
+                        _("Cannot open this file as text.\n\n%(file)s\n\n"
+                          "It may be a binary file or a non-text format. "
+                          "To convert a music file (Midi, MusicXML, Noteworthy, ...), "
+                          "use File, Import.") % {'file': path},
+                        _("Cannot open file"), wx.OK | wx.ICON_ERROR)
         finally:
             dlg.Destroy() # 1.3.6.3 [JWDJ] 2015-04-21 always clean up dialog window
 
@@ -7100,6 +7143,8 @@ class MainFrame(wx.Frame):
                                            "EasyABC is about to continue with latin-1 encoding. Do you want EasyABC to add this for you automatically?"), _("Add abc-charset field?"), wx.ICON_QUESTION | wx.YES | wx.NO)
             if modal_result == wx.YES:
                 text = os.linesep.join(('%abc', '% EasyABC has added the charset instruction in the flowing line', 'I:abc-charset latin-1', file_as_bytes.decode('latin-1')))
+            else:
+                text = file_as_bytes.decode('latin-1')
             return text
 
     @staticmethod
@@ -7119,7 +7164,13 @@ class MainFrame(wx.Frame):
             wx.MessageBox(_("Could not find file.\nIt may have been moved or deleted. Choose File,Open to locate it."), _("File not found"), wx.OK)
             return
 
-        text = self.abc_bytes_to_text(file_as_bytes)
+        if looks_binary(file_as_bytes):
+            raise UnreadableFileError(filepath)
+        try:
+            text = self.abc_bytes_to_text(file_as_bytes)
+        except (UnicodeDecodeError, LookupError):
+            raise UnreadableFileError(filepath)
+
         text = self.fix_end_of_line_sequence(text)
 
         self.current_file = filepath
@@ -9687,7 +9738,7 @@ class MainFrame(wx.Frame):
                     abc_code = change_texts_into_chords(abc_code)
                 # 1.3.6.2 [JWdJ] 2015-02
                 except NWCConversionException as e:
-                    dlg = wx.MessageDialog(self, unicode(e), _('nwc2xml error'), wx.OK | wx.CANCEL)
+                    dlg = wx.MessageDialog(self, str(e), _('nwc2xml error'), wx.OK | wx.CANCEL)
                     result = dlg.ShowModal()
                     dlg.Destroy()
                     if result == wx.ID_OK:
@@ -9697,15 +9748,29 @@ class MainFrame(wx.Frame):
                 self.AddTextWithUndo(u'\n%s\n' % abc_code)
                 return True
             elif extension in ('.abc', '.txt', '.mcm', ''):
-                self.editor.BeginUndoAction()
-                self.editor.AddText('\n\n')
-                self.editor.AddText(open(filename, 'r').read().strip())
-                self.editor.AddText('\n\n')
-                self.editor.EndUndoAction()
+                try:
+                    file_as_bytes = read_entire_file(filename)
+                except (IOError, LookupError):
+                    raise UnreadableFileError(filename)
+                if looks_binary(file_as_bytes):
+                    raise UnreadableFileError(filename)
+                text = self.abc_bytes_to_text(file_as_bytes)
+                self.AddTextWithUndo(u'\n%s\n' % text.strip())
                 return True
             elif extension in ('.mid', '.midi'):
-                return self.handle_midi_conversion(filename=filename)
+                try:
+                    return self.handle_midi_conversion(filename=filename)
+                except MidiConversionException as e:
+                    dlg = wx.MessageDialog(self, str(e), _('MIDI import error'), wx.OK | wx.CANCEL)
+                    result = dlg.ShowModal()
+                    dlg.Destroy()
+                    if result == wx.ID_OK:
+                        return True
+                    raise AbortException()
+
         except AbortException:
+            raise
+        except UnreadableFileError:
             raise
         except:
             error_msg = traceback.format_exc()
@@ -9739,25 +9804,56 @@ class MainFrame(wx.Frame):
 
     def handle_midi_conversion(self, filename=None, notes=None):
         global execmessages
+
+        if not filename and not notes: # at least one is needed
+            raise MidiConversionException(
+                _('Midi conversion needs at least a file name or notes.'))
+            return False
+
+        if not filename and notes: # Case of recording
+            return self.internal_midi_conversion(filename, notes)
+
+        if not os.path.isfile(filename):
+            raise MidiConversionException(
+                _('Midi file not found: %(path)s.') % {'path': filename})
+
         midi2abc_path = self.settings.get('midi2abc_path')
-        if filename and midi2abc_path and os.path.exists(midi2abc_path):
-            cmd = [midi2abc_path, '-f', filename]
-            execmessages += '\nMidiToAbc\n' + " ".join(cmd)
+        resolved_midi2abc = shutil.which(midi2abc_path) if midi2abc_path else None
+
+        if not resolved_midi2abc:
+            execmessages += '\nMidiToAbc not found (%s), falling back to internal conversion.' % midi2abc_path
+            return self.internal_midi_conversion(filename, notes)
+
+        cmd = [resolved_midi2abc, '-f', filename]
+        execmessages += '\nMidiToAbc\n' + " ".join(cmd)
+        try:
             stdout_value, stderr_value, returncode = get_output_from_process(cmd)
-            execmessages += '\n' + stdout_value + stderr_value
-            if returncode != 0:
-                execmessages += '\n' + _('%(program)s exited abnormally (errorcode %(error)#8x)') % { 'program': 'MidiToAbc', 'error': returncode & 0xffffffff }
-                return None
-            if stdout_value:
-                self.AddTextWithUndo('\n' + stdout_value + '\n')
-        else:
-            self.internal_midi_conversion(filename, notes)
+        except OSError as e:
+            stdout_value, stderr_value, returncode = '', str(e), -1
+            execmessages += '\n' + str(e)
+            raise MidiConversionException(_('Failed to start midi2abc: %s') % e)
+
+        execmessages += '\n' + stdout_value + stderr_value
+        if returncode == 0 and stdout_value:
+            self.AddTextWithUndo('\n' + stdout_value + '\n')
+            return True
+
+        error_text = _('%(program)s exited abnormally (errorcode %(error)#8x)') % { 'program': 'MidiToAbc', 'error': returncode & 0xffffffff }
+        execmessages += '\n' + error_text
+        raise MidiConversionException(error_text)
+        return False
 
     def internal_midi_conversion(self, filename=None, notes=None):
-        metre = self.settings['record_metre']
-        metre1, metre2 = [int(x) for x in metre.split('/')]
-        #metre = Fraction(metre1, metre2)
-        abcs = [midi_to_abc(filename=filename, notes=notes, metre=metre, default_len=df) for df in [Fraction(1,16), Fraction(1,8)]]
+        try:
+            metre = self.settings.get('record_metre', '3/4')
+            metre1, metre2 = [int(x) for x in metre.split('/')]
+            abcs = [
+                midi_to_abc(filename=filename, notes=notes, metre=metre, default_len=df)
+                for df in [Fraction(1, 16), Fraction(1, 8)]
+            ]
+        except Exception as e:
+            raise MidiConversionException(_('Internal MIDI conversion failed: %s') % e)
+
         abc = sorted(abcs, key=lambda x: len(x))[0]
 
         # default field values
@@ -9783,19 +9879,22 @@ class MainFrame(wx.Frame):
         try:
             result = dlg.ShowModal() == wx.ID_OK
             if result:
-                abc = midi_to_abc(filename=filename, notes=notes,
-                                             key=dlg.key.GetValue(),
-                                             metre=dlg.metre.GetValue(), #str2fraction(dlg.metre.GetValue()),
-                                             title=dlg.title.GetValue(),
-                                             default_len=str2fraction(dlg.default_len.GetValue()),
-                                             bars_per_line=int(dlg.bpl.GetValue()),
-                                             anacrusis_notes=int(dlg.num_notes_in_anacrusis.GetValue()),
-                                             no_triplets=not dlg.triplet_detection.GetValue(),
-                                             no_broken_rythms=not dlg.broken_rythm_detection.GetValue(),
-                                             slur_8th_pairs=dlg.slur_8ths.GetValue(),
-                                             slur_16th_pairs=dlg.slur_16ths.GetValue(),
-                                             slur_triplets=dlg.slur_triplets.GetValue(),
-                                             index=self.index)
+                try:
+                    abc = midi_to_abc(filename=filename, notes=notes,
+                                                 key=dlg.key.GetValue(),
+                                                 metre=dlg.metre.GetValue(), #str2fraction(dlg.metre.GetValue()),
+                                                 title=dlg.title.GetValue(),
+                                                 default_len=str2fraction(dlg.default_len.GetValue()),
+                                                 bars_per_line=int(dlg.bpl.GetValue()),
+                                                 anacrusis_notes=int(dlg.num_notes_in_anacrusis.GetValue()),
+                                                 no_triplets=not dlg.triplet_detection.GetValue(),
+                                                 no_broken_rythms=not dlg.broken_rythm_detection.GetValue(),
+                                                 slur_8th_pairs=dlg.slur_8ths.GetValue(),
+                                                 slur_16th_pairs=dlg.slur_16ths.GetValue(),
+                                                 slur_triplets=dlg.slur_triplets.GetValue(),
+                                                 index=self.index)
+                except Exception as e:
+                    raise MidiConversionException(_('Failed to generate ABC from MIDI: %s') % e)
                 self.AddTextWithUndo('\n' + abc + '\n')
                 self.index += 1
         finally:
