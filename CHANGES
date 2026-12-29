@@ -695,3 +695,4 @@ In addition adding github actions to build macos, linux and windows binaries
 - Fixed: Default path indication in AbcFileSettings could produce errors (aupfred) (see aupfred/EasyABC#69)
 - Fixed: Missing import for queue management detected by pyrefly (see aupfred/EasyABC#70)
 - Fixed: Tempo slider is frozen after first play (revad) (see jwdj/EasyABC#143)
+- Fixed: Tools visibility depending on midiplayer (aupfred) (see aupfred/EasyABC#72)

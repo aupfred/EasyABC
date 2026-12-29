@@ -4980,6 +4980,8 @@ class MainFrame(wx.Frame):
         # 1.3.7 [JWdJ] 2016-01-06
         self.ShowAbcAssist(self.settings.get('show_abc_assist', True))
 
+        self.flip_tempobox(not self.settings.get('midiplayer_path', ''))
+
         # 1.3.6.3 [SS] 2015-05-04
         self.statusbar.SetStatusText(_('This is the status bar. Check it occasionally.'))
         execmessages = _('You are running {0} on {1}').format(program_name, wx.Platform)
@@ -5052,6 +5054,7 @@ class MainFrame(wx.Frame):
 
     def switch_midi_player(self):
         """FAU:MIDIPLAY: replace the current player at runtime, keeping state."""
+        self.flip_tempobox(not self.settings.get('midiplayer_path', ''))
         if self.mc is None:
             return
         was_playing = self.mc.is_playing
@@ -5685,18 +5688,10 @@ class MainFrame(wx.Frame):
 
     def OnMediaLoaded(self):
         def play():
-            # if wx.Platform == "__WXMAC__":
-            #    time.sleep(0.3) # 1.3.6.4 [JWDJ] on Mac the first note is skipped the first time. hope this helps
-            # self.mc.Seek(self.play_start_offset, wx.FromStart)
             self.play_button.SetBitmap(self.pause_bitmap)
             self.progress_slider.SetRange(0, int(self.mc.Length())) #FAU:MIDIPLAY: mplay might return a float. thus forcing an int
             self.progress_slider.SetValue(0)
             self.OnBpmSlider(None)
-            self.update_playback_rate()
-            #FAU:MIDIPLAY: The next 'if' was when using MediaCtrl which is not used anymore. Todo: remove the corresponding code if confirmed
-            #if wx.Platform == "__WXMAC__":
-            #    self.mc.Seek(0)  # When using wx.media.MEDIABACKEND_QUICKTIME the music starts playing too early (when loading a file)
-            #    time.sleep(0.5)  # hopefully this fixes the first notes not being played
             self.play()
         wx.CallAfter(play)
 
@@ -5705,11 +5700,6 @@ class MainFrame(wx.Frame):
         # 1.3.6.3 [SS] 2015-05-04
         self.stop_playing()
         self.bpm_slider.Enabled = True
-        #FAU20250125: Do not hide it if supported
-        if self.settings['midiplayer_path']:
-            self.flip_tempobox(False)
-        if wx.Platform != "__WXMSW__":
-            self.toolbar.Realize() # 1.3.6.4 [JWDJ] fixes toolbar repaint bug for Windows
 
     def OnToolRecord(self, evt):
         if self.record_thread and self.record_thread.is_running:
@@ -5871,13 +5861,13 @@ class MainFrame(wx.Frame):
 
     # 1.3.6.3 [SS] 2015-05-03
     def flip_tempobox(self, state):
-        ''' rearranges the toolbar depending on whether a midi file is played using the
-            mc media player'''
+        ''' Rearranges the toolbar depending on whether a midi file is played using external midi player'''
+        # Realize before changing visibility, as it may show hidden controls.
+        self.toolbar.Realize()
         self.show_toolbar_panel(self.progress_slider.Parent, state)
         self.loop_check.Show(state)
         self.follow_score_check.Show(state)
         self.UpdateTimingSliderVisibility()
-        self.toolbar.Realize()
         self.manager.Update()
 
     def show_toolbar_panel(self, panel, visible):
@@ -5997,8 +5987,6 @@ class MainFrame(wx.Frame):
 
         self.popup_upload = self.create_upload_context_menu()
 
-        # 1.3.6.3 [JWDJ] fixes toolbar repaint bug
-        self.flip_tempobox(False)
         self.cur_page_combo.Parent.Show(False)
 
         self.manager.AddPane(self.toolbar, aui.AuiPaneInfo().
@@ -7052,12 +7040,7 @@ class MainFrame(wx.Frame):
             self.play_button.SetBitmap(self.pause_bitmap)
         else:
             remove_repeats = evt.ControlDown() or evt.CmdDown()
-            # 1.3.6.3 [SS] 2015-05-04
-            if not self.settings['midiplayer_path']:
-                self.flip_tempobox(True)
             self.bpm_slider.Enabled = self.mc.supports_tempo_change_while_playing
-            #self.play_panel.Show(not self.settings['midiplayer_path']) # 1.3.6.2 [JWdJ] 2015-02
-            # self.toolbar.Realize() # 1.3.6.3 [JWDJ] fixes toolbar repaint bug
 
             self.current_time_slice = None
             self.future_time_slice = None
