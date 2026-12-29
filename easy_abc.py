@@ -10153,93 +10153,55 @@ class MainFrame(wx.Frame):
     # support functions are available. It also attempts to find the paths
     # to ghostscript if it is installed.  2014-10-14 [SS]
     def restore_settings(self):
+        """Function to verify the critical path of helpers and to find possible path for executable.
+        It resets also default settings to make sure EasyABC can start"""
         settings = self.settings
 
-        abcm2ps_path = settings.get('abcm2ps_path')
+        required_tools = [
+            ('abcm2ps', _('abcm2ps was not found here. You need it to view the music. Go to settings and indicate the path.')),
+            ('abc2midi', _('abc2midi was not found here. You need it to play the music. Go to settings and indicate the path.')),
+            ('midi2abc', _('midi2abc was not found here. You need it for score following during playback. Go to settings and indicate the path.')),
+            ('abc2abc', _('abc2abc was not found here. You need it to transpose the music. Go to settings and indicate the path.')),
+        ]
 
-        if not abcm2ps_path or not os.path.exists(abcm2ps_path):
-            abcm2ps_path = get_default_path_for_executable('abcm2ps')
-
-        if os.path.exists(abcm2ps_path):
-            settings['abcm2ps_path'] = abcm2ps_path # 1.3.6 [SS] 2014-11-12
-        else:
-            dlg = wx.MessageDialog(self, _('abcm2ps was not found here. You need it to view the music. Go to settings and indicate the path.'), _('Warning'), wx.OK)
-            dlg.ShowModal()
-
-        abc2midi_path = settings.get('abc2midi_path', '')
-
-        if not abc2midi_path or not os.path.exists(abc2midi_path):
-            abc2midi_path = get_default_path_for_executable('abc2midi')
-
-        if os.path.exists(abc2midi_path):
-            settings['abc2midi_path'] = abc2midi_path # 1.3.6 [SS] 2014-11-12
-        else:
-            dlg = wx.MessageDialog(self, _('abc2midi was not found here. You need it to play the music. Go to settings and indicate the path.'), _('Warning'), wx.OK)
-            dlg.ShowModal()
-
-        midi2abc_path = settings.get('midi2abc_path')
-
-        #1.3.6.4 [SS] 2015-06-22
-        if not midi2abc_path or not os.path.exists(midi2abc_path):
-            midi2abc_path = get_default_path_for_executable('midi2abc')
-
-        if os.path.exists(midi2abc_path):
-            settings['midi2abc_path'] = midi2abc_path
-        else:
-            dlg = wx.MessageDialog(self, _('midi2abc was not found here. You need it to play the music. Go to settings and indicate the path.'), _('Warning'), wx.OK)
-            dlg.ShowModal()
-
-        abc2abc_path = settings.get('abc2abc_path')
-
-        if not abc2abc_path or not os.path.exists(abc2abc_path):
-            abc2abc_path = get_default_path_for_executable('abc2abc')
-
-        if os.path.exists(abc2abc_path):
-            settings['abc2abc_path'] = abc2abc_path # 1.3.6 [SS] 2014-11-12
-        else:
-            # print('%s ***  not found ***' % abc2abc_path)
-            dlg = wx.MessageDialog(self, _('abc2abc was not found here. You need it to transpose the music. Go to settings and indicate the path.'), _('Warning'), wx.OK)
-            dlg.ShowModal()
+        for tool_name, warning_msg in required_tools:
+            key = f'{tool_name}_path'
+            tool_path = settings.get(key)
+            if not resolve_executable_path(tool_path):
+                tool_path = get_default_path_for_executable(tool_name)
+            if resolve_executable_path(tool_path):
+                settings[key] = tool_path
+            else:
+                dlg = wx.MessageDialog(self, warning_msg, _('Warning'), wx.OK)
+                dlg.ShowModal()
+                dlg.Destroy()
 
         midiplayer_path = settings.get('midiplayer_path')
         if not midiplayer_path:
             settings['midiplayer_path'] = ''
-        else:
-            # 1.3.6.4 [SS] 2015-05-27
-            if not os.path.exists(midiplayer_path):
-                dlg = wx.MessageDialog(self, _('The midiplayer was not found. You will not be able to play the MIDI file.'), _('Warning'), wx.OK)
-                dlg.ShowModal()
+        elif not resolve_executable_path(midiplayer_path):
+            dlg = wx.MessageDialog(self, _('The midiplayer was not found. You will not be able to play the MIDI file.'), _('Warning'), wx.OK)
+            dlg.ShowModal()
+            dlg.Destroy()
 
         gs_path = settings.get('gs_path')
-        # 1.3.6.1 [SS] 2015-01-28
-
-        if not gs_path:
+        if not resolve_executable_path(gs_path):
             if wx.Platform == "__WXMSW__":
-                gs_path = get_ghostscript_path()
-                settings['gs_path'] = gs_path
-            #FAU:PDF:pstopdf is not provided by Apple starting from MacOS Sonoma. So in any case look for ghostscript and use /usr/bin/pstopdf only if Mac OS version earlier than Sonoma.
-            #elif wx.Platform == '__WXGTK__':
+                gs_path = get_ghostscript_path() or ''
             else:
-                try:
-                    gs_path = subprocess.check_output(["which", "gs"])
-                    settings['gs_path'] = gs_path[0:-1].decode()
-                except:
-                    if wx.Platform == "__WXMAC__" and int(platform.mac_ver()[0].split('.')[0]) <= 13:
-                        settings['gs_path'] = '/usr/bin/pstopdf'
-                    else:
-                        settings['gs_path'] = ''
-            #1.3.6.1 [SS] 2014-01-13
-            #FAU:PDF:pstopdf is not provided by Apple starting from MacOS Sonoma. So merge with Ghostscript in case ghostscript is installed
-            #elif wx.Platform == "__WXMAC__":
-            #    gs_path = '/usr/bin/pstopdf'
-            #    settings['gs_path'] = gs_path
+                gs_path = resolve_executable_path('gs') or ''
+                if not gs_path and wx.Platform == "__WXMAC__":
+                    mac_major = platform.mac_ver()[0].split('.')[0]
+                    if mac_major.isdigit() and int(mac_major) <= 13 and os.path.exists('/usr/bin/pstopdf'):
+                        gs_path = '/usr/bin/pstopdf'
+            settings['gs_path'] = gs_path
 
-        # 1.3.6.1 [SS] 2015-01-12 2015-01-22
-        gs_path = settings['gs_path'] #eliminate trailing \n
-        if gs_path and (os.path.exists(gs_path) == False):
+        gs_path = settings.get('gs_path')
+        if gs_path and not resolve_executable_path(gs_path):
             msg = _('The executable %s could not be found') % gs_path
             dlg = wx.MessageDialog(self, msg, _('Warning'), wx.OK)
             dlg.ShowModal()
+            dlg.Destroy()
 
         #Fix midi_program_ch settings - 1.3.5 to 1.3.6 compatibility 2014-11-14
         midi_program_ch_list = ['midi_program_ch%d' % ch for ch in range(1, 16 + 1)]
