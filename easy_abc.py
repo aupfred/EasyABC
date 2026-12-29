@@ -2736,6 +2736,9 @@ class AbcFileSettingsFrame(wx.Panel):
         if (wildcard is None):
             wildcard = self.exe_file_mask
         path = control.GetValue()
+        default_suffix = _("[default]")
+        if path.endswith(default_suffix):
+            path = path[:-len(default_suffix)].strip()
         default_dir, default_file = os.path.split(path) # 1.3.6.3 [JWDJ] uses current folder as default
         dlg = wx.FileDialog(
             self, message=_("Choose a file"), defaultDir=default_dir, defaultFile=default_file, wildcard=wildcard, style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST | wx.FD_CHANGE_DIR )
@@ -2757,30 +2760,28 @@ class AbcFileSettingsFrame(wx.Panel):
         self.change_path_for_control(control, path)
 
     def change_path_for_control(self, control, path):
+        default_suffix = _("[default]")
+        if path.endswith(default_suffix):
+            path = path[:-len(default_suffix)].strip()
+        path = path.strip()
+
         name = self.control_to_name[control]
         setting_name = f"{name}_path"
         entry = next(e for e in self.needed_path_entries if e.name == name)
-        has_default = entry.add_default   # FAU: only abcm2ps/abc2midi/abc2abc/midi2abc do have a default path
+        has_default = entry.add_default
 
-        # If user clears the path → use default path
-        if not path.strip():
+        # If user clears the path -> use default path if any
+        if not path:
             if has_default:
                 default_path = get_default_path_for_executable(name)
                 self.settings[setting_name] = default_path
-                # Do NOT modify path_choices
-                # Do NOT delete history
-                # Do NOT append anything
-                default_label = _("[default]")
-                control.SetValue(f"{default_path}   {default_label}")
-                # Apply style for default value
+                control.ChangeValue(f"{default_path}   {default_suffix}") #FAU: SetValue could create an event which could endup in a loop
                 font = control.GetFont()
                 font.SetStyle(wx.FONTSTYLE_ITALIC)
                 control.SetFont(font)
                 control.SetForegroundColour(wx.Colour(120, 120, 120))
                 self.statusbar.SetStatusText(setting_name + " reset to default: " + default_path)
             else:
-                # FAU: gs, ffmpeg, midiplayer, soundfont : empty = no default path,
-                # default are manage by services (mplay sur Mac, etc.)
                 self.settings[setting_name] = ''
                 font = control.GetFont()
                 font.SetStyle(wx.FONTSTYLE_NORMAL)
@@ -2793,14 +2794,17 @@ class AbcFileSettingsFrame(wx.Panel):
                 on_changed(self.settings[setting_name])
             return
 
-        # Normal case: user selects a path
+        # Normal case: user selects a path (or picks default from dropdown)
+        is_default = has_default and (path == get_default_path_for_executable(name))
         font = control.GetFont()
-        font.SetStyle(wx.FONTSTYLE_NORMAL)
+        font.SetStyle(wx.FONTSTYLE_ITALIC if is_default else wx.FONTSTYLE_NORMAL)
         control.SetFont(font)
-        control.SetForegroundColour(wx.NullColour)
+        control.SetForegroundColour(wx.Colour(120, 120, 120) if is_default else wx.NullColour)
         self.settings[setting_name] = path
 
-        if isinstance(control, wx.ComboBox):
+        if is_default:
+            control.ChangeValue(f"{path}   {default_suffix}")
+        elif isinstance(control, wx.ComboBox):
             setting_name_choices = f"{name}_path_choices"
             is_exe = (name != 'soundfont')
             paths = self.append_exe(path, control.Items, is_exe)
