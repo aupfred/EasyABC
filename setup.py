@@ -48,8 +48,8 @@ if sys.platform == "darwin":
         #                 'excludes': ['Tkinter','tcl','tk','_ssl', 'email'],
                          'excludes': ['Tkinter','tcl','tk','_ssl'], #'pygame', 'pygame.pypm'],
         #                 'includes': ['mechanize', 'urllib', 'socket', 'pygame.pypm' ],
-                         'includes': ['urllib', 'socket' ],
-                         'packages': ['wx'],
+                         'includes': ['urllib', 'socket', 'pygame.midi', 'pygame.pypm' ],
+                         'packages': ['wx', 'pygame'],
                          'plist': {
                                    'CFBundleDocumentTypes': [{
                                                               'CFBundleTypeExtensions': ['abc'],
@@ -101,13 +101,6 @@ else:
                      #For now do not include nwc2xml need to verify latest source before
                      #'bin\\nwc2xml.exe',
                      #'bin\\zlibwapi.dll',
-                     #'bin\\FluidSynth\\X86\\libsndfile-1.dll',
-                     #'bin\\FluidSynth\\X86\\intl.dll',
-                     #'bin\\FluidSynth\\X86\\libfluidsynth-3.dll',
-                     #'bin\\FluidSynth\\X86\\libglib-2.0-0.dll',
-                     #'bin\\FluidSynth\\X86\\libgobject-2.0-0.dll',
-                    # 'bin\\FluidSynth\\X86\\libgthread-2.0-0.dll',
-                    # 'bin\\FluidSynth\\X86\\libinstpatch-2.dll',
                      'bin\\FluidSynth\\libfluidsynth-3.dll',
                      'bin\\FluidSynth\\SDL3.dll',
                      'bin\\FluidSynth\\sndfile.dll',
@@ -120,14 +113,15 @@ else:
 
     excludes = ['tkinter','tcl','tk','unittest','multiprocessing','pydoc_data',
         'curses', 'distutils', 'json', 'lib2to3', 'html5lib', 'numpy',
-        'pkg_resources', 'setuptools', 'webencodings', 'pygame',
+        'pkg_resources', 'setuptools', 'webencodings',
         'ssl', 'bz2', 'lzma',
         # 'email',  # needed by urllib
     ]
     includes = [
         # 'mechanize',
         # 'socket',
-        'urllib'] #, 'win32api', 'win32process']
+        'urllib', 'pygame.midi', 'pygame.pypm'] #, 'win32api', 'win32process']
+    packages = ['pygame']
 
     # after running build.bat there should be no folders in build\exe.win*\lib
     # if there are folders then add the names to the excludes because the packages are probably not necessary for EasyABC
@@ -136,6 +130,7 @@ else:
 
     options["build_exe"] = {'excludes': excludes,
                         'includes': includes,
+                        'packages': packages,
                         'optimize': 1,
                         # 'no_compress': True,
                         'include_msvcr': True,
