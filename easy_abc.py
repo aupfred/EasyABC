@@ -2640,8 +2640,9 @@ class AbcFileSettingsFrame(wx.Panel):
             self.afterchanged[setting_name] = entry.on_change
             setting_name_choices = '%s_path_choices' % entry.name
             path_choices = self.settings.get(setting_name_choices, '').split('|')
-            path_choices = self.keep_existing_paths(path_choices)
-            path_choices = self.append_exe(current_path, path_choices)
+            is_exe = (entry.name != 'soundfont')
+            path_choices = self.keep_existing_paths(path_choices, is_exe)
+            path_choices = self.append_exe(current_path, path_choices, is_exe)
             if entry.add_default:
                 path_choices = self.append_exe(get_default_path_for_executable(entry.name), path_choices)
             control = wx.ComboBox(self, wx.ID_ANY, size=wx.Size(450,22),choices=path_choices, style=wx.CB_DROPDOWN)
@@ -2801,7 +2802,8 @@ class AbcFileSettingsFrame(wx.Panel):
 
         if isinstance(control, wx.ComboBox):
             setting_name_choices = f"{name}_path_choices"
-            paths = self.append_exe(path, control.Items)
+            is_exe = (name != 'soundfont')
+            paths = self.append_exe(path, control.Items, is_exe)
             self.settings[setting_name_choices] = "|".join(paths)
 
         self.statusbar.SetStatusText(setting_name + " was updated to " + path)
@@ -2857,17 +2859,21 @@ class AbcFileSettingsFrame(wx.Panel):
             frame.settingsbook = MyNoteBook(self, self.settings, self.statusbar)
             frame.settingsbook.Show()
 
-    def append_exe(self, path, paths):
-        if path and not path in paths and os.path.isfile(path) and os.access(path, os.X_OK):
+    def _is_valid_entry_path(self, path, is_executable=True):
+        if not path:
+            return False
+        if is_executable:
+            return bool(resolve_executable_path(path))
+        return os.path.isfile(path)
+
+    def append_exe(self, path, paths, is_executable=True):
+        paths = list(paths)
+        if path and path not in paths and self._is_valid_entry_path(path, is_executable):
             paths.append(path)
         return paths
 
-    def keep_existing_paths(self, paths):
-        result = []
-        for path in paths:
-            if path and os.path.exists(path):
-                result.append(path)
-        return result
+    def keep_existing_paths(self, paths, is_executable=True):
+        return [p for p in paths if self._is_valid_entry_path(p, is_executable)]
 
 # p09 this was derived from the Abcm2psSettingsFrame. Now it is a separate page in the
 # wx.notebook. 2014-10-14 [SS]
