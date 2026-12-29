@@ -7235,7 +7235,9 @@ class MainFrame(wx.Frame):
 
     def OnOpen(self, evt):
         wildcard = _("ABC file") + " (*.abc;*.txt;*.mcm)|*.abc;*.txt;*.mcm|" + \
-                   _("MusicXML file") + " (*.xml;*.mxl;*.musicxml)|*.xml;*.mxl;*.musicxml|"  + \
+                   _("Midi file") + " (*.mid;*.midi)|*.mid;*.midi|"  + \
+                   _("MusicXML") + " (*.xml;*.mxl;*.musicxml)|*.xml;*.mxl;*.musicxml|"  + \
+                   _('Noteworthy Composer file') + " (*.nwc)|*.nwc|" + \
                    _('Any file') + " (*.*)|*"
         dlg = wx.FileDialog(
             self, message=_("Open ABC file"),
