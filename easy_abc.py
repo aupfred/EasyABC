@@ -9973,8 +9973,12 @@ class MainFrame(wx.Frame):
 
         execmessages += '\n' + stdout_value + stderr_value
         if returncode == 0 and stdout_value:
-            self.AddTextWithUndo('\n' + stdout_value + '\n')
-            return True
+            # Remove informational banner emitted by recent midi2abc versions (e.g. "calling midi2abc")
+            lines = [line for line in stdout_value.splitlines() if not line.startswith('calling midi2abc')]
+            abc_output = '\n'.join(lines).strip()
+            if abc_output:
+                self.AddTextWithUndo('\n' + abc_output + '\n')
+                return True
 
         error_text = _('%(program)s exited abnormally (errorcode %(error)#8x)') % { 'program': 'MidiToAbc', 'error': returncode & 0xffffffff }
         execmessages += '\n' + error_text
