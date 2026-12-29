@@ -7223,9 +7223,12 @@ class MainFrame(wx.Frame):
                     created = True
                 try:
                     frame.load_or_import(path)
+                except AbortException:
+                    if created:
+                        wx.CallAfter(frame.Close)
                 except UnreadableFileError:
                     if created:
-                        frame.Destroy()   # ne pas laisser de frame vide orpheline
+                        wx.CallAfter(frame.Close)   # ne pas laisser de frame vide orpheline
                     wx.MessageBox(
                         _("Cannot open this file as text.\n\n%(file)s\n\n"
                           "It may be a binary file or a non-text format. "
@@ -9955,6 +9958,12 @@ class MainFrame(wx.Frame):
         if not os.path.isfile(filename):
             raise MidiConversionException(
                 _('Midi file not found: %(path)s.') % {'path': filename})
+
+        with open(filename, 'rb') as f:
+            header = f.read(4)
+        if header != b'MThd':
+            raise MidiConversionException(
+                _('Invalid MIDI file (missing MThd header): %(path)s.') % {'path': os.path.basename(filename)})
 
         midi2abc_path = self.settings.get('midi2abc_path')
         resolved_midi2abc = resolve_executable_path(midi2abc_path)
