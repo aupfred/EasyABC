@@ -2639,11 +2639,14 @@ class AbcFileSettingsFrame(wx.Panel):
             path_choices = self.keep_existing_paths(path_choices, is_exe)
             path_choices = self.append_exe(current_path, path_choices, is_exe)
             if entry.add_default:
-                path_choices = self.append_exe(get_default_path_for_executable(entry.name), path_choices)
+                path_choices = self.append_exe(get_default_path_for_executable(entry.name), path_choices, is_exe)
+            elif '' not in path_choices:
+                path_choices.insert(0, '')
             control = wx.ComboBox(self, wx.ID_ANY, size=wx.Size(450,22),choices=path_choices, style=wx.CB_DROPDOWN)
+            control.SetValue(current_path or '')
             # [SS] 1.3.6.4 2015-12-23
-            if current_path:
-                control.SetValue(current_path)
+            #if current_path:
+            #    control.SetValue(current_path)
 
             if entry.add_default:
                 default_path = get_default_path_for_executable(entry.name)
@@ -2799,11 +2802,13 @@ class AbcFileSettingsFrame(wx.Panel):
 
         if is_default:
             control.ChangeValue(f"{path}   {default_suffix}")
-        elif isinstance(control, wx.ComboBox):
+        if isinstance(control, wx.ComboBox):
             setting_name_choices = f"{name}_path_choices"
             is_exe = (name != 'soundfont')
             paths = self.append_exe(path, control.Items, is_exe)
-            self.settings[setting_name_choices] = "|".join(paths)
+            if path not in control.Items and self._is_valid_entry_path(path, is_exe):
+                control.Append(path)
+            self.settings[setting_name_choices] = "|".join([p for p in paths if p])
 
         self.statusbar.SetStatusText(setting_name + " was updated to " + path)
 
