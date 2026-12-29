@@ -78,6 +78,7 @@ import pickle as pickle
 
 import threading
 import shutil
+import shlex
 import platform
 import webbrowser
 import time
@@ -164,10 +165,7 @@ from music_score_panel import MusicScorePanel
 from svgrenderer import SvgRenderer
 import itertools
 from aligner import align_lines, extract_incipit, bar_sep, bar_sep_without_space, get_bar_length, bar_and_voice_overlay_sep
-if sys.version_info >= (3,0,0):
-    from queue import Queue # 1.3.6.2 [JWdJ] 2015-02
-else:
-    from Queue import Queue # 1.3.6.2 [JWdJ] 2015-02
+from queue import Queue, Empty # 1.3.6.2 [JWdJ] 2015-02
 
 application_running = True
 
@@ -524,10 +522,7 @@ def start_process(cmd):
         creationflags = subprocess.DETACHED_PROCESS
     else:
         creationflags = 0
-    # 1.3.6.4 [SS] 2015-05-27
-    #process = subprocess.Popen(cmd,shell=False,stdin=None,stdout=subprocess.PIPE,stderr=subprocess.PIPE,close_fds=True,creationflags=creationflags)
-    process = subprocess.Popen(cmd, shell=False, stdin=None, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=creationflags)
-    stdout_value, stderr_value = process.communicate()
+    stdout_value, stderr_value, returncode = get_output_from_process(cmd, creationflags=creationflags, errors='replace')
     execmessages += '\n'+stderr_value + stdout_value
     return
 
@@ -2155,6 +2150,8 @@ class MusicUpdateThread(threading.Thread):
         while not self.want_abort:
             task = self.queue.get()
             self.queue.task_done()
+            if task is None or self.want_abort: #FAU: abort as soon as possible
+                break
             abc_tune = None
             try:
                 abc_code, abc_header = task
@@ -2167,46 +2164,40 @@ class MusicUpdateThread(threading.Thread):
                     abc_code = process_abc_code(self.settings, abc_code, abc_header, minimal_processing=not self.settings.get('reduced_margins', True))
                     abc_tune = AbcTune(abc_code)
                     file_name = os.path.abspath(os.path.join(self.cache_dir, 'temp-%s-.svg' % abc_tune.tune_id))
-                    # file_name = generate_temp_file_name(self.cache_dir, '-.svg', replace_ending='-001.svg')
                     svg_files, error = abc_to_svg(abc_code, self.cache_dir, self.settings, target_file_name=file_name)
             except Abcm2psException as e:
-                # if abcm2ps crashes, then wait at least 10 seconds until next invocation
                 svg_files, error = [], str(e)
-                # wx.PostEvent(self.notify_window, MusicUpdateDoneEvent(-1, (svg_files, error)))
-                # time.sleep(10.0)
-                # continue
-                # error_msg = traceback.format_exc()
-                # print(error_msg)
                 pass
             except Exception as e:
                 svg_files, error = [], str(e)
-                # error_msg = traceback.format_exc()
-                # print(error_msg)
                 pass
             svg_tune = SvgTune(abc_tune, svg_files, error)
-            if application_running:
+            if application_running and not self.want_abort and self.notify_window:
                 wx.PostEvent(self.notify_window, MusicUpdateDoneEvent(-1, svg_tune))
 
     # 1.3.6.2 [JWdJ] 2015-02 rewritten
     def ConvertAbcToSvg(self, abc_code, abc_header, clear_queue=True):
+        if self.want_abort:  #FAU: abort as soon as possible
+            return
         task = (abc_code, abc_header)
         if clear_queue:
-            while not self.queue.empty():
+            while True:
                 try:
-                    self.queue.get(False)
+                    self.queue.get_nowait()
                 except Empty:
-                    continue
+                    break
                 self.queue.task_done()
         self.queue.put(task)
 
     def abort(self):
         self.want_abort = True
+        self.queue.put(None) # FAU: Needed to force to get something from the queue
 
 
 # p09 new class for playing midi files if self.mc is not working 2014-10-14
 # 1.3.6.3 [JWdJ] midithread extended so it works the same as the svg-thread
 class MidiThread(threading.Thread):
-    ''' This is how python runs a separate thread'''
+    ''' Thread to play midi files with external midi player '''
     def __init__(self, settings):
         threading.Thread.__init__(self)
         self.daemon = True
@@ -2219,15 +2210,17 @@ class MidiThread(threading.Thread):
     def run(self):
         while not self.__want_abort:
             self.__is_busy = False
-            command, params = self.queue.get()
+            task = self.queue.get()
+            if task is None or self.__want_abort:
+                self.queue.task_done()
+                break
+
             self.__is_busy = True
+            command, params = task
             midiplayer_path = params[0]
             midi_file = params[1]
-            midiplayer_parameters = params[2].split()
-            # 1.3.6.2 [SS] sleep no longer needed. abcToMidi not run as a
-            # separate thread anymore.
-            #time.sleep(0.5) # give abc2midi a chance to complete 2014-10-26 [SS]
-            # 1.3.6.3 [SS] 2015-04-29
+            #FAU: use shlex to better manage space
+            midiplayer_parameters = shlex.split(params[2], posix=(wx.Platform != "__WXMSW__")) if params[2] else []
             # 1.3.6.3 [SS] 2015-05-08
             c = [midiplayer_path, midi_file] + midiplayer_parameters
             #note this is not the same as
@@ -2235,10 +2228,11 @@ class MidiThread(threading.Thread):
             try:
                 start_process(c)
             except Exception as e:
-                pass
-                # print(e)
-            self.queue.task_done()
-
+                global execmessages
+                execmessages += '\nMidiThread error: %s' % e
+            finally:
+                self.queue.task_done()
+        self.__is_busy = False
     #p09 new function for playing midi files as a last resort 2014-10-14 [SS]
     def play_midi(self, midi_file):
         global execmessages
@@ -2254,11 +2248,11 @@ class MidiThread(threading.Thread):
             execmessages += '\nmidiplayer executable not found: %s' % midiplayer_path
 
     def clear_queue(self):
-        while not self.queue.empty():
+        while True:
             try:
-                self.queue.get(False)
+                self.queue.get_nowait()
             except Empty:
-                continue
+                break
             self.queue.task_done()
 
     def queue_task(self, command, *args):
@@ -2267,6 +2261,7 @@ class MidiThread(threading.Thread):
 
     def abort(self):
         self.__want_abort = True
+        self.queue.put(None) # FAU: Needed to force to get something from the queue
 
     @property
     def is_busy(self):
