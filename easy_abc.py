@@ -6368,10 +6368,10 @@ class MainFrame(wx.Frame):
         return False
 
     def export_mp3(self, tune, filepath):
-        self.export_ffmpeg(tune, filepath)
+        return self.export_ffmpeg(tune, filepath)
 
     def export_aac(self, tune, filepath):
-        self.export_ffmpeg(tune, filepath)
+        return self.export_ffmpeg(tune, filepath)
 
     def export_ffmpeg(self, tune, filepath):
         global execmessages
@@ -6438,7 +6438,8 @@ class MainFrame(wx.Frame):
             if not os.path.exists(tmp_file):
                 return False
 
-            cmd = [resolved_afconvert, '-f', 'm4af', '-d', 'aac', tmp_file, '-o', filepath]
+            # -o option is not used as no option after output filename
+            cmd = [resolved_afconvert, '-f', 'm4af', '-d', 'aac', tmp_file, filepath]
             if os.path.exists(filepath):
                 os.remove(filepath)
 
