@@ -5615,6 +5615,7 @@ class MainFrame(wx.Frame):
             self.mc.PlaybackRate = tempo_multiplier
 
     def OnBpmSlider(self, evt):
+        self.settings['bpm_slider_value'] = self.bpm_slider.GetValue()
         self.update_playback_rate()
 
     def OnBpmSliderClick(self, evt):
@@ -10096,7 +10097,7 @@ class MainFrame(wx.Frame):
                         self.manager.LoadPerspective(self.default_perspective)
                     except Exception:
                         pass
-        self.bpm_slider.SetValue(0)
+        self.bpm_slider.SetValue(settings.get('bpm_slider_value', 0))
         self.zoom_slider.SetValue(settings.get('score_zoom', 1000))
         self.author = settings.get('author', '')
         self.mni_auto_refresh.Check(settings.get('auto_refresh', True))
@@ -10146,6 +10147,7 @@ class MainFrame(wx.Frame):
         settings['perspective'] = self.manager.SavePerspective()
         settings['author'] = self.author
         settings['tempo'] = int(100.0 * self.get_tempo_multiplier()) # 1.3.6.4 [JWDJ] not really necessary since setting 'tempo' is not used anymore
+        settings['bpm_slider_value'] = self.bpm_slider.GetValue()
         settings['score_zoom'] = self.zoom_slider.GetValue()
         settings['auto_refresh'] = self.mni_auto_refresh.IsChecked()
         settings['reduced_margins'] = self.mni_reduced_margins.IsChecked()
