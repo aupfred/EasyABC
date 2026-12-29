@@ -5624,12 +5624,6 @@ class MainFrame(wx.Frame):
         else:
             evt.Skip()
 
-    # 1.3.6.3 [SS] 2015-05-05
-    def reset_BpmSlider(self):
-        self.bpm_slider.SetValue(0)
-        self.bpm_slider.Enabled = True
-        self.update_playback_rate() # 1.3.6.4 [JWDJ]
-
     def OnChangeLoopPlayback(self, event):
         loop = event.Selection != 0
         self.set_loop_midi_playback(loop)
@@ -5709,8 +5703,7 @@ class MainFrame(wx.Frame):
         self.set_loop_midi_playback(False)
         # 1.3.6.3 [SS] 2015-05-04
         self.stop_playing()
-        #FAU preserve latest bpm choice
-        #self.reset_BpmSlider()
+        self.bpm_slider.Enabled = True
         #FAU20250125: Do not hide it if supported
         if self.settings['midiplayer_path']:
             self.flip_tempobox(False)
@@ -5743,21 +5736,10 @@ class MainFrame(wx.Frame):
                 self.record_thread.start()
 
     def OnToolStop(self, evt):
-        #FAU 20250125: Cleaning, trying to centralised what is common to Stop avoiding of mon to Stop instead of multiple call
+        #FAU 20250125: Cleaning, trying to centralised what is common to Stop avoiding multiple call
         self.OnAfterStop()
-        #self.set_loop_midi_playback(False)
-        #self.stop_playing()
-        # 1.3.6.3 [SS] 2015-04-03
-        #self.play_panel.Show(False)
-        #self.flip_tempobox(False)
-        #self.progress_slider.SetValue(0)
-        # self.reset_BpmSlider()     #[EPO] 2018-11-20 make sticky - this is new functionality
-        #if wx.Platform != "__WXMSW__":
-        #    self.toolbar.Realize() # 1.3.6.4 [JWDJ] fixes toolbar repaint bug for Windows
         if self.record_thread and self.record_thread.is_running:
             self.OnToolRecord(None)
-        #if self.uses_fluidsynth:
-        #    self.OnAfterStop()
         self.editor.SetFocus()
 
     def OnSeek(self, evt):
