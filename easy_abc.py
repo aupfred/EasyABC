@@ -671,12 +671,17 @@ def get_ghostscript_path():
 
 def launch_file(filepath):
     ''' open the given document using its associated program '''
-    if wx.Platform == "__WXMSW__":
-        os.startfile(filepath)
-    elif wx.Platform == "__WXMAC__":
-        subprocess.call(('open', filepath))
-    elif os.name == 'posix':
-        subprocess.call(('xdg-open', filepath))
+    if not filepath or not os.path.exists(filepath):
+        return False
+    try:
+        if wx.Platform == "__WXMSW__":
+            os.startfile(filepath)
+        elif wx.Platform == "__WXMAC__":
+            subprocess.call(('open', filepath))
+        elif os.name == 'posix':
+            subprocess.call(('xdg-open', filepath))
+    except OSError:
+        return False
     return True
 
 # FAU the following is added to normalize key signatures not managed by abcm2ps and abc2midi as not fully compliant to abc standard
@@ -1223,28 +1228,32 @@ def AbcToSvg(abc_code, header, cache_dir, settings, target_file_name=None, with_
 
 # 1.3.6.3 [JWDJ] 2015-04-21 splitted AbcToSvg up into 2 functions (abc_to_svg does not do preprocessing)
 def abc_to_svg(abc_code, cache_dir, settings, target_file_name=None, with_annotations=True, one_file_per_page=True):
-    """ converts from abc to postscript. Returns (svg_files, error_message) tuple, where svg_files is an empty list if the creation was not successful """
+    """ converts from abc to svg. Returns (svg_files, error_message) tuple, where svg_files is an empty list if the creation was not successful """
     global execmessages
     # 1.3.6.3 [SS] 2015-05-01
     global visible_abc_code
+
     abcm2ps_path = settings.get('abcm2ps_path', '')
     abcm2ps_format_path = settings.get('abcm2ps_format_path', '')
     extra_params = settings.get('abcm2ps_extra_params', '')
     # 1.3.6.3 [SS] 2015-05-01
     visible_abc_code = abc_code
 
+    resolved_abcm2ps = resolve_executable_path(abcm2ps_path)
+    if not resolved_abcm2ps:
+        raise Abcm2psException(
+            _('abcm2ps executable not found: %(path)s.\n'
+              'Please install it or set its path in the preferences.') % {
+                'path': abcm2ps_path or _('(not set)')
+            })
+
     if target_file_name:
         svg_file = target_file_name
         svg_file_first = svg_file.replace('.svg', '001.svg')
     else:
         #grab svg file from cache if it exists
-        #svg_file = os.path.abspath(os.path.join(cache_dir, 'temp_%s.svg' % hash)) # 1.3.6 [SS] 2014-11-13
         svg_file = os.path.abspath(os.path.join(cache_dir, 'temp.svg')) # 1.3.6 [SS] 2014-11-13
         svg_file_first = svg_file.replace('.svg', '001.svg')
-
-        #if os.path.exists(svg_file_first):  p09 disable cache
-            #return (GetSvgFileList(svg_file_first), '')
-
         # 1.3.6 [SS] 2014-11-16
         # clear out all 001.svg, 002.svg and etc. so the old files
         # do not appear accidently
@@ -1253,7 +1262,7 @@ def abc_to_svg(abc_code, cache_dir, settings, target_file_name=None, with_annota
             os.remove(f)
 
     # determine parameters
-    cmd1 = [abcm2ps_path, '-', '-O', '%s' % os.path.basename(svg_file)]
+    cmd1 = [resolved_abcm2ps, '-', '-O', '%s' % os.path.basename(svg_file)]
     if one_file_per_page:
         cmd1 = cmd1 + ['-v']
     else:
@@ -1262,37 +1271,50 @@ def abc_to_svg(abc_code, cache_dir, settings, target_file_name=None, with_annota
     if with_annotations:
         cmd1 = cmd1 + ['-A']
 
-
     if extra_params:
         # split extra_params on spaces, but treat quoted strings as one element even if they contain spaces
         cmd1 = cmd1 + [x or y for (x, y) in re.findall(r'"(.+?)"|(\S+)', extra_params)]
-    if abcm2ps_format_path and not '-F' in cmd1:
+    if abcm2ps_format_path and '-F' not in cmd1:
         # strip .fmt file ending
         if abcm2ps_format_path.lower().endswith('.fmt'):
             abcm2ps_format_path = abcm2ps_format_path[:-4]
         cmd1 = cmd1 + ['-F', abcm2ps_format_path]
 
-
     if os.path.exists(svg_file_first):
         os.remove(svg_file_first)
-
-    #fse = sys.getfilesystemencoding()
-    #cmd1 = [arg.encode(fse) if isinstance(arg,unicode) else arg for arg in cmd1]
+    if not one_file_per_page and os.path.exists(svg_file):
+        os.remove(svg_file)
 
     # clear execmessages any time the music panel is refreshed
-    execmessages = u'\nAbcToSvg\n' + " ".join(cmd1)
+    execmessages = '\nAbcToSvg\n' + " ".join(cmd1)
     input_abc = abc_code + os.linesep * 2
-    stdout_value, stderr_value, returncode = get_output_from_process(cmd1, input=input_abc, encoding=abcm2ps_default_encoding, bufsize=-1, cwd=os.path.dirname(svg_file))
+    try:
+        stdout_value, stderr_value, returncode = get_output_from_process(
+            cmd1, input=input_abc, encoding=abcm2ps_default_encoding,
+            errors='replace', bufsize=-1, cwd=os.path.dirname(svg_file)
+        )
+    except OSError as e:
+        execmessages += '\n' + str(e)
+        raise Abcm2psException(_('Failed to start abcm2ps: %s') % e)
+
     execmessages += '\n' + stdout_value + stderr_value
 
     if returncode < 0:
-        execmessages += '\n' + _('%(program)s exited abnormally (errorcode %(error)#8x)') % {'program': 'Abcm2ps', 'error': returncode & 0xffffffff}
-        raise Abcm2psException('Unknown error - abcm2ps may have crashed')
-    stderr_value = os.linesep.join([x for x in stderr_value.splitlines()
-                                    if not x.startswith('abcm2ps-') and not x.startswith('File ') and not x.startswith('Output written on ')])
-    stderr_value = stderr_value.strip()
+        execmessages += '\n' + _('%(program)s exited abnormally (errorcode %(error)#8x)') % {
+            'program': 'Abcm2ps',
+            'error': returncode & 0xffffffff
+        }
+        raise Abcm2psException(_('Unknown error - abcm2ps may have crashed'))
+
+    stderr_value = os.linesep.join([
+        x for x in stderr_value.splitlines()
+        if not x.startswith('abcm2ps-') and not x.startswith('File ') and not x.startswith('Output written on ')
+    ]).strip()
+
     if os.path.exists(svg_file_first):
         return (GetSvgFileList(svg_file_first), stderr_value)
+    elif not one_file_per_page and os.path.exists(svg_file):
+        return ([svg_file], stderr_value)
     else:
         return ([], stderr_value)
 
@@ -2222,11 +2244,14 @@ class MidiThread(threading.Thread):
         global execmessages
         # p09 an option in case you have trouble playing midi files.
         midiplayer_path = self.settings['midiplayer_path']
+        resolved_player = resolve_executable_path(midiplayer_path)
         # [SS] 2015-04-29
         midiplayer_params = self.settings['midiplayer_parameters']
-        if midiplayer_path:
-            execmessages += '\ncalling ' + midiplayer_path #1.3.6 [SS]
-            self.queue_task('play', midiplayer_path, midi_file, midiplayer_params)
+        if resolved_player:
+            execmessages += '\ncalling ' + resolved_player
+            self.queue_task('play', resolved_player, midi_file, midiplayer_params)
+        elif midiplayer_path:
+            execmessages += '\nmidiplayer executable not found: %s' % midiplayer_path
 
     def clear_queue(self):
         while not self.queue.empty():
@@ -6826,6 +6851,7 @@ class MainFrame(wx.Frame):
 
         self.statusbar.SetStatusText(_('{0} files to create').format(len(tunes)))
         progdialog = None
+        success = False
         try:
             self.SetCursor(wx.HOURGLASS_CURSOR)
 
@@ -9944,7 +9970,6 @@ class MainFrame(wx.Frame):
         if not filename and not notes: # at least one is needed
             raise MidiConversionException(
                 _('Midi conversion needs at least a file name or notes.'))
-            return False
 
         if not filename and notes: # Case of recording
             return self.internal_midi_conversion(filename, notes)
@@ -9954,7 +9979,7 @@ class MainFrame(wx.Frame):
                 _('Midi file not found: %(path)s.') % {'path': filename})
 
         midi2abc_path = self.settings.get('midi2abc_path')
-        resolved_midi2abc = shutil.which(midi2abc_path) if midi2abc_path else None
+        resolved_midi2abc = resolve_executable_path(midi2abc_path)
 
         if not resolved_midi2abc:
             execmessages += '\nMidiToAbc not found (%s), falling back to internal conversion.' % midi2abc_path
@@ -9963,9 +9988,8 @@ class MainFrame(wx.Frame):
         cmd = [resolved_midi2abc, '-f', filename]
         execmessages += '\nMidiToAbc\n' + " ".join(cmd)
         try:
-            stdout_value, stderr_value, returncode = get_output_from_process(cmd)
+            stdout_value, stderr_value, returncode = get_output_from_process(cmd, errors='replace')
         except OSError as e:
-            stdout_value, stderr_value, returncode = '', str(e), -1
             execmessages += '\n' + str(e)
             raise MidiConversionException(_('Failed to start midi2abc: %s') % e)
 
@@ -9977,7 +10001,6 @@ class MainFrame(wx.Frame):
         error_text = _('%(program)s exited abnormally (errorcode %(error)#8x)') % { 'program': 'MidiToAbc', 'error': returncode & 0xffffffff }
         execmessages += '\n' + error_text
         raise MidiConversionException(error_text)
-        return False
 
     def internal_midi_conversion(self, filename=None, notes=None):
         try:
