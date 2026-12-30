@@ -4871,7 +4871,6 @@ class MainFrame(wx.Frame):
         self.settingsbook = None
         self.find_data.SetFlags(wx.FR_DOWN)
         self.execmessage_time = datetime.now() # 1.3.6 [SS] 2014-12-11
-        self.is_fullscreen = False
         self.score_is_maximized = False
 
         self.load_settings()
@@ -5028,6 +5027,7 @@ class MainFrame(wx.Frame):
         self.editor.Bind(wx.EVT_KEY_DOWN, self.OnUpdate)
         self.music_pane.Bind(wx.EVT_KEY_DOWN, self.OnUpdate)
         self.tune_list.Bind(wx.EVT_KEY_DOWN, self.OnUpdate)
+        self.abc_assist_panel.Bind(wx.EVT_KEY_DOWN, self.OnUpdate)
         self.music_pane.Bind(wx.EVT_MOUSEWHEEL, self.OnMouseWheel)
 
         self.updating_text = False
@@ -7064,8 +7064,11 @@ class MainFrame(wx.Frame):
         self.editor.SetFocus()
 
     def toggle_fullscreen(self, evt):
-        self.is_fullscreen = not self.is_fullscreen
-        self.ShowFullScreen(self.is_fullscreen, style=wx.FULLSCREEN_ALL)
+        # FAU 20261230: style FULLSCREEN_ALL is the default and hides everything (menu, toolbar, status bar)
+        # FAU: to keep menu and toolbar could change to the following
+        # FAU: style=wx.FULLSCREEN_NOBORDER | wx.FULLSCREEN_NOCAPTION
+        # FAU: For now keep the default behaviour
+        self.ShowFullScreen(not self.IsFullScreen(), style=wx.FULLSCREEN_ALL)
 
     def OnMusicPaneKeyDown(self, evt):
         c = evt.GetKeyCode()
@@ -9122,7 +9125,7 @@ class MainFrame(wx.Frame):
 
     def OnUpdate(self, evt):
         c = evt.GetKeyCode()
-        if c == wx.WXK_ESCAPE and self.is_fullscreen:
+        if c == wx.WXK_ESCAPE and self.IsFullScreen():
             self.toggle_fullscreen(evt)
         elif c == 344: #F5
             self.refresh_tunes()
@@ -9162,6 +9165,8 @@ class MainFrame(wx.Frame):
 
         self.svg_tunes.cleanup()
         self.midi_tunes.cleanup()
+        if self.IsFullScreen():
+            self.ShowFullScreen(False)
         self.settings['is_maximized'] = self.IsMaximized()
         self.Hide()
         self.Iconize(False)  # the x,y pos of the window is not properly saved if it's minimized

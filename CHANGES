@@ -700,3 +700,5 @@ In addition adding github actions to build macos, linux and windows binaries
 - Fixed: Missing import for queue management detected by pyrefly (see aupfred/EasyABC#70)
 - Fixed: Tempo slider is frozen after first play (revad) (see jwdj/EasyABC#143)
 - Fixed: Tools visibility depending on midiplayer (aupfred) (see aupfred/EasyABC#72)
+- Fixed: if focus is on abc_assit panel exiting fullscreen is not possible by escape key (aupfred) (see aupfred/EasyABC#36)
+- Fixed: As fullscreen is not a setting, force exiting on close to avoid wrong window size and perspective (aupfred) (see aupfred/EasyABC#36)
