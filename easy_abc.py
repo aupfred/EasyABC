@@ -1155,7 +1155,8 @@ def AbcToPS(abc_code, cache_dir, extra_params='', abcm2ps_path=None, abcm2ps_for
 
     resolved_abcm2ps = resolve_executable_path(abcm2ps_path)
     if not resolved_abcm2ps:
-        error_msg = _('abcm2ps executable not found: %(path)s.\nPlease install it or set its path in the preferences.') % {
+        error_msg = _('%(program)s executable not found: %(path)s.\nPlease install it or set its path in the preferences.') % {
+            'program': 'abcm2ps',
             'path': abcm2ps_path or _('(not set)')
         }
         execmessages += '\nAbcToPS: ' + error_msg
@@ -1177,14 +1178,18 @@ def AbcToPS(abc_code, cache_dir, extra_params='', abcm2ps_path=None, abcm2ps_for
     if os.path.exists(ps_file):
         os.remove(ps_file)
 
+    execmessages += '\nAbcToPS\n' + " ".join(cmd1)
     input_abc = abc_code + os.linesep * 2
     try:
         stdout_value, stderr_value, returncode = get_output_from_process(
             cmd1, input=input_abc, encoding=abcm2ps_default_encoding, errors='replace'
         )
     except OSError as e:
-        error_msg = _('Failed to start abcm2ps: %s') % e
-        execmessages += '\nAbcToPS: ' + error_msg
+        error_msg = _('%(program)s failed to start: %(error)s') % {
+            'program': 'abcm2ps',
+            'error': str(e)
+        }
+        execmessages += '\n' + error_msg
         return (None, error_msg)
 
     stderr_value = os.linesep.join([
@@ -1192,11 +1197,16 @@ def AbcToPS(abc_code, cache_dir, extra_params='', abcm2ps_path=None, abcm2ps_for
         if not x.startswith('abcm2ps-') and not x.startswith('File ') and not x.startswith('Output written on ')
     ]).strip()
 
-    execmessages += '\nAbcToPs\n' + " ".join(cmd1) + '\n' + stdout_value + stderr_value
+    execmessages += '\n' + stdout_value + stderr_value
 
     if returncode != 0 or not os.path.exists(ps_file) or os.path.getsize(ps_file) == 0:
         if not stderr_value:
-            stderr_value = _('abcm2ps exited abnormally (code %s)') % returncode
+            error_msg += '\n' + _('%(program)s exited abnormally (errorcode %(error)#8x)') % {
+                'program': 'Abcm2ps',
+                'error': returncode & 0xffffffff
+            }
+            execmessages += '\n' + error_msg
+            stderr_value = error_msg
         return (None, stderr_value)
 
     return (ps_file, stderr_value)
@@ -1236,11 +1246,12 @@ def abc_to_svg(abc_code, cache_dir, settings, target_file_name=None, with_annota
 
     resolved_abcm2ps = resolve_executable_path(abcm2ps_path)
     if not resolved_abcm2ps:
-        raise Abcm2psException(
-            _('abcm2ps executable not found: %(path)s.\n'
-              'Please install it or set its path in the preferences.') % {
-                'path': abcm2ps_path or _('(not set)')
-            })
+        error_msg = _('%(program)s executable not found: %(path)s.\nPlease install it or set its path in the preferences.') % {
+            'program': 'abcm2ps',
+            'path': abcm2ps_path or _('(not set)')
+        }
+        execmessages += '\nAbcToSvg (abc_to_svg): ' + error_msg
+        raise Abcm2psException(error_msg)
 
     if target_file_name:
         svg_file = target_file_name
@@ -1289,17 +1300,22 @@ def abc_to_svg(abc_code, cache_dir, settings, target_file_name=None, with_annota
             errors='replace', bufsize=-1, cwd=os.path.dirname(svg_file)
         )
     except OSError as e:
-        execmessages += '\n' + str(e)
-        raise Abcm2psException(_('Failed to start abcm2ps: %s') % e)
+        error_msg = _('%(program)s failed to start: %(error)s') % {
+            'program': 'abcm2ps',
+            'error': str(e)
+        }
+        execmessages += '\n' + error_msg
+        raise Abcm2psException(error_msg)
 
     execmessages += '\n' + stdout_value + stderr_value
 
     if returncode < 0:
-        execmessages += '\n' + _('%(program)s exited abnormally (errorcode %(error)#8x)') % {
+        error_msg = _('%(program)s exited abnormally (errorcode %(error)#8x)') % {
             'program': 'Abcm2ps',
             'error': returncode & 0xffffffff
         }
-        raise Abcm2psException(_('Unknown error - abcm2ps may have crashed'))
+        execmessages += '\n' + error_msg
+        raise Abcm2psException(f"{_('Unknown error')} - {error_msg}")
 
     stderr_value = os.linesep.join([
         x for x in stderr_value.splitlines()
@@ -1320,7 +1336,8 @@ def AbcToAbc(abc_code, cache_dir, params, abc2abc_path=None):
 
     resolved_abc2abc = resolve_executable_path(abc2abc_path)
     if not resolved_abc2abc:
-        error_msg = _('abc2abc executable not found: %(path)s.\nPlease install it or set its path in the preferences.') % {
+        error_msg = _('%(program)s executable not found: %(path)s.\nPlease install it or set its path in the preferences.') % {
+            'program': 'Abc2abc',
             'path': abc2abc_path or _('(not set)')
         }
         execmessages += '\nAbcToAbc: ' + error_msg
@@ -1338,7 +1355,10 @@ def AbcToAbc(abc_code, cache_dir, params, abc2abc_path=None):
             cmd1, bufsize=-1, input=input_abc, encoding=abcm2ps_default_encoding, errors='replace'
         )
     except OSError as e:
-        error_msg = _('Failed to start abc2abc: %s') % e
+        error_msg = _('%(program)s failed to start: %(error)s') % {
+            'program': 'abc2abc',
+            'error': str(e)
+        }
         execmessages += '\nAbcToAbc: ' + error_msg
         return None, error_msg
 
@@ -1354,54 +1374,72 @@ def AbcToAbc(abc_code, cache_dir, params, abc2abc_path=None):
         return stdout_value, stderr_value
 
     if not stderr_value:
-        stderr_value = _('abc2abc exited abnormally (code %s)') % returncode
+        error_msg += '\n' + _('%(program)s exited abnormally (errorcode %(error)#8x)') % {
+            'program': 'Abcm2ps',
+            'error': returncode & 0xffffffff
+        }
+        execmessages += '\n' + error_msg
+        stderr_value = error_msg
     return None, stderr_value
 
-# 1.3.6.4 [SS] 2015-06-22
 def MidiToMftext(midi2abc_path, midifile):
     ''' disassemble midi file to text using midi2abc '''
-    global execmessages
 
-    resolved_midi2abc = resolve_executable_path(midi2abc_path)
-    if not resolved_midi2abc:
+    try:
+        midi_text = get_midi_structure_as_text(midi2abc_path, midifile)
+
+    except (FileNotFoundError, RuntimeError) as e:
         wx.MessageBox(
-            _("Cannot find the executable midi2abc. Be sure it is in your bin folder and its path is defined in ABC Setup/File Settings."),
-            _("Error"), wx.ICON_ERROR | wx.OK
+            str(e),
+            _("Error"),
+            wx.ICON_ERROR | wx.OK
         )
         return
 
-    if not midifile or not os.path.isfile(midifile):
-        wx.MessageBox(_("MIDI file not found: %s") % midifile, _("Error"), wx.ICON_ERROR | wx.OK)
-        return
+    midiframe = MyMidiTextTree(_('Disassembled MIDI File'))
+    midiframe.Show(True)
+    midiframe.LoadMidiData(midi_text.splitlines())
 
-    cmd1 = [resolved_midi2abc, midifile, '-mftext']
-    execmessages += '\nMidiToMftext\n' + " ".join(cmd1)
+def get_midi_structure_as_text(midi2abc_path, midi_file):
+    global execmessages
+
+    resolved_midi2abc = resolve_executable_path(midi2abc_path)
+
+    if not resolved_midi2abc:
+        raise FileNotFoundError(
+            _('%(program)s executable not found: %(path)s.\n'
+              'Please install it or set its path in the preferences.') % {
+                'program': 'midi2abc',
+                'path': midi2abc_path or _('(not set)')
+            }
+        )
+
+    if not midi_file or not os.path.isfile(midi_file):
+        raise FileNotFoundError(
+            _('%(type)s file not found: %(path)s.') % {'type': 'MIDI', 'path': midi_file})
+
+    cmd = [resolved_midi2abc, midi_file, '-mftext']
+    execmessages += '\nget_midi_structure_as_text\n' + " ".join(cmd)
 
     try:
-        stdout_value, stderr_value, returncode = get_output_from_process(cmd1, bufsize=-1, errors='replace')
+        stdout_value, stderr_value, returncode = get_output_from_process(
+            cmd, bufsize=-1, errors='replace'
+        )
     except OSError as e:
-        wx.MessageBox(_("Failed to start midi2abc: %s") % e, _("Error"), wx.ICON_ERROR | wx.OK)
-        return
+        error_msg = _('%(program)s failed to start: %(error)s') % {
+            'program': 'midi2abc',
+            'error': str(e)
+        }
+        execmessages += '\n' + error_msg
+        raise RuntimeError(error_msg)
 
     if returncode != 0 or not stdout_value.strip():
         execmessages += '\n' + stderr_value
-        wx.MessageBox(_("midi2abc failed to disassemble the MIDI file."), _("Error"), wx.ICON_ERROR | wx.OK)
-        return
+        raise RuntimeError(
+            _("midi2abc failed to disassemble the MIDI file.")
+        )
 
-    midiframe = MyMidiTextTree(_('Disassembled Midi File'))
-    midiframe.Show(True)
-    midiframe.LoadMidiData(stdout_value.splitlines())
-
-def get_midi_structure_as_text(midi2abc_path, midi_file):
-    result = ''
-    resolved_midi2abc = resolve_executable_path(midi2abc_path)
-    if resolved_midi2abc and midi_file and os.path.isfile(midi_file):
-        cmd = [resolved_midi2abc, midi_file, '-mftext']
-        try:
-            result, stderr_value, returncode = get_output_from_process(cmd, bufsize=-1, errors='replace')
-        except OSError:
-            pass
-    return result
+    return stdout_value
 
 # p09 2014-10-14 2014-12-17 2015-01-28 [SS]
 def AbcToPDF(settings, abc_code, header, cache_dir, extra_params='', abcm2ps_path=None, gs_path=None, abcm2ps_format_path=None, generate_toc=False):
@@ -1415,7 +1453,11 @@ def AbcToPDF(settings, abc_code, header, cache_dir, extra_params='', abcm2ps_pat
 
     resolved_gs = resolve_executable_path(gs_path)
     if not resolved_gs:
-        execmessages += '\nAbcToPDF: Ghostscript executable not found (%s)' % gs_path
+        error_msg = _('%(program)s executable not found: %(path)s.\nPlease install it or set its path in the preferences.') % {
+            'program': 'Ghostscript',
+            'path': gs_path or _('(not set)')
+        }
+        execmessages += '\nAbcToPDF: ' + error_msg
         return None
 
     cmd2 = [resolved_gs, '-sDEVICE=pdfwrite', '-sOutputFile=%s' % pdf_file, '-dBATCH', '-dNOPAUSE', ps_file]
@@ -1435,7 +1477,11 @@ def AbcToPDF(settings, abc_code, header, cache_dir, extra_params='', abcm2ps_pat
     try:
         stdout_value, stderr_value, returncode = get_output_from_process(cmd2, errors='replace')
     except OSError as e:
-        execmessages += '\nFailed to start Ghostscript: %s' % e
+        error_msg = _('%(program)s failed to start: %(error)s') % {
+            'program': 'Ghostscript',
+            'error': str(e)
+        }
+        execmessages += '\n' + error_msg
         return None
 
     execmessages += '\n' + stdout_value + stderr_value
@@ -1883,9 +1929,11 @@ def abc_to_midi(abc_code, settings, midi_file_name, add_follow_score_markers):
     abc2midi_path = settings.get('abc2midi_path')
     resolved_abc2midi = resolve_executable_path(abc2midi_path)
     if not resolved_abc2midi:
-        execmessages += '\nAbcToMidi: ' + _('abc2midi executable not found: %(path)s') % {
+        error_msg = _('%(program)s executable not found: %(path)s.\nPlease install it or set its path in the preferences.') % {
+            'program': 'abc2midi',
             'path': abc2midi_path or _('(not set)')
         }
+        execmessages += '\nAbcToMidi (abc_to_midi): ' + error_msg
         return None
 
     if os.path.exists(midi_file_name):
@@ -1899,7 +1947,11 @@ def abc_to_midi(abc_code, settings, midi_file_name, add_follow_score_markers):
     try:
         stdout_value, stderr_value, returncode = get_output_from_process(cmd, input=input_abc, errors='replace')
     except OSError as e:
-        execmessages += '\n' + _('Failed to start abc2midi: %s') % e
+        error_msg = _('%(program)s failed to start: %(error)s') % {
+            'program': 'abc2midi',
+            'error': str(e)
+        }
+        execmessages += '\n' + error_msg
         return None
 
     execmessages += '\n' + stdout_value + stderr_value
@@ -1907,13 +1959,13 @@ def abc_to_midi(abc_code, settings, midi_file_name, add_follow_score_markers):
 
     if returncode != 0:
         execmessages += '\n' + _('%(program)s exited abnormally (errorcode %(error)#8x)') % {
-            'program': 'AbcToMidi',
+            'program': 'Abc2midi',
             'error': returncode & 0xffffffff
         }
         if not midi_exists:
             execmessages += '\n' + _('No file created so cannot continue')
             return None
-        execmessages += '\n' + _('Abc2midi reported an error. As Midi file exist, continue...')
+        execmessages += '\n' + _('Abc2midi reported an error. As MIDI file exist, continue...')
 
     return midi_file_name if midi_exists else None
 
@@ -1977,7 +2029,7 @@ def NWCToXml(filepath, cache_dir, nwc2xml_path):
 
     if not os.path.isfile(filepath):
         raise NWCConversionException(
-            _('NWC file not found: %(path)s.') % {'path': filepath})
+            _('%(type)s file not found: %(path)s.') % {'type': 'NWC', 'path': filepath})
 
     if not nwc2xml_path:
         if wx.Platform == "__WXMSW__":
@@ -1989,9 +2041,12 @@ def NWCToXml(filepath, cache_dir, nwc2xml_path):
 
     resolved_nwc2xml = resolve_executable_path(nwc2xml_path) or resolve_executable_path('nwc2xml')
     if not resolved_nwc2xml:
-        raise NWCConversionException(
-            _('nwc2xml executable not found: %(path)s.\n'
-              'Please install it or set its path in the preferences.') % {'path': nwc2xml_path})
+        error_msg = _('%(program)s executable not found: %(path)s.\nPlease install it or set its path in the preferences.') % {
+            'program': 'nwc2xml',
+            'path': nwc2xml_path or _('(not set)')
+        }
+        execmessages += '\nNWCToXml: ' + error_msg
+        raise NWCConversionException(error_msg)
 
     nwc_file_path = os.path.join(cache_dir, 'temp_nwc.nwc')
     xml_file_path = os.path.join(cache_dir, 'temp_nwc.xml')
@@ -2008,7 +2063,12 @@ def NWCToXml(filepath, cache_dir, nwc2xml_path):
     try:
         stdout_value, stderr_value, returncode = get_output_from_process(cmd, errors='replace')
     except OSError as e:
-        raise NWCConversionException(_('Failed to start nwc2xml: %s') % e)
+        error_msg = _('%(program)s failed to start: %(error)s') % {
+            'program': 'nwc2xml',
+            'error': str(e)
+        }
+        execmessages += '\n' + error_msg
+        raise NWCConversionException(error_msg)
 
     execmessages += '\n' + stdout_value + stderr_value
     if returncode < 0:
@@ -2022,7 +2082,7 @@ def NWCToXml(filepath, cache_dir, nwc2xml_path):
         raise NWCConversionException(
             _('Error during conversion of %(filename)s: %(error)s') % {
                 'filename': os.path.basename(filepath),
-                'error': stderr_value.strip() or _('unknown error')
+                'error': stderr_value.strip() or _('Unknown error')
             })
     return xml_file_path
 
@@ -2245,7 +2305,11 @@ class MidiThread(threading.Thread):
             execmessages += '\ncalling ' + resolved_player
             self.queue_task('play', resolved_player, midi_file, midiplayer_params)
         elif midiplayer_path:
-            execmessages += '\nmidiplayer executable not found: %s' % midiplayer_path
+            error_msg = _('%(program)s executable not found: %(path)s.\nPlease install it or set its path in the preferences.') % {
+                'program': 'midiplayer',
+                'path': midiplayer_path or _('(not set)')
+            }
+            execmessages += '\nMidiThread (play_midi): ' + error_msg
 
     def clear_queue(self):
         while True:
@@ -3324,7 +3388,7 @@ class MyVoicePage(wx.Panel):
 
 class MidiSettingsFrame(wx.Dialog):
     def __init__(self, parent, settings):
-        wx.Dialog.__init__(self, parent, wx.ID_ANY, _('Midi device settings'), wx.DefaultPosition, wx.Size(130, 80))
+        wx.Dialog.__init__(self, parent, wx.ID_ANY, _('MIDI device settings'), wx.DefaultPosition, wx.Size(130, 80))
         self.settings = settings
         self.SetBackgroundColour(easyabc_colors.dialog_background_colour)
         border = control_margin
@@ -4055,7 +4119,7 @@ class MusicXmlPage(wx.Panel):
         compressed = wx.StaticText(self, wx.ID_ANY, _('Compressed xml'))
         xml2abc    = wx.StaticText(self, wx.ID_ANY, _('xml2abc option'))
         unfold     = wx.StaticText(self, wx.ID_ANY, _('Unfold Repeats'))
-        mididata   = wx.StaticText(self, wx.ID_ANY, _('Midi Data'))
+        mididata   = wx.StaticText(self, wx.ID_ANY, _('MIDI Data'))
         volta      = wx.StaticText(self, wx.ID_ANY, _('Volta type setting'))
         numchar    = wx.StaticText(self, wx.ID_ANY, _('characters/line'))
         numbars    = wx.StaticText(self, wx.ID_ANY, _('bars per line'))
@@ -5037,7 +5101,6 @@ class MainFrame(wx.Frame):
                 self.uses_mplay = True
                 return mc
             except Exception:
-                error_msg = "Error on loading SMF Midi Player"
                 tb_text = "MPlay SMF player init failed\n" + traceback.format_exc()
                 log_unexpected_error(tb_text)
                 self.player_fallback_messages.append(tb_text)
@@ -5663,7 +5726,7 @@ class MainFrame(wx.Frame):
             evt.Skip()
 
     def start_midi_out(self, midifile):
-        ''' Starts the Midi Player which runs as a separate thread in order not to
+        ''' Starts the MIDI Player which runs as a separate thread in order not to
         hang up this program
         '''
         if self.play_music_thread is None:
@@ -6299,11 +6362,11 @@ class MainFrame(wx.Frame):
             wx.TheClipboard.Close()
 
     def OnExportMidi(self, evt):
-        self.export_tunes(_('Midi file'), '.mid', self.export_midi, only_selected=True)
+        self.export_tunes(_('MIDI file'), '.mid', self.export_midi, only_selected=True)
 
     #Add an export all tunes to MIDI option
     def OnExportAllMidi(self, evt):
-        self.export_tunes(_('Midi file'), '.mid', self.export_midi, only_selected=False)
+        self.export_tunes(_('MIDI file'), '.mid', self.export_midi, only_selected=False)
 
     def export_midi(self, tune, filepath):
         tempo_multiplier = self.get_tempo_multiplier()
@@ -6405,7 +6468,11 @@ class MainFrame(wx.Frame):
 
                 return os.path.exists(filepath) and os.path.getsize(filepath) > 0
             except OSError as e:
-                execmessages += '\nFailed to start ffmpeg: %s' % e
+                error_msg = _('%(program)s failed to start: %(error)s') % {
+                    'program': 'ffmpeg',
+                    'error': str(e)
+                }
+                execmessages += '\n' + error_msg
                 self.statusbar.SetStatusText(_('Failed to create {0}').format(filepath))
                 return False
             finally:
@@ -6452,7 +6519,11 @@ class MainFrame(wx.Frame):
 
             return os.path.exists(filepath) and os.path.getsize(filepath) > 0
         except OSError as e:
-            execmessages += '\nFailed to start afconvert: %s' % e
+            error_msg = _('%(program)s failed to start: %(error)s') % {
+                'program': 'afconvert',
+                'error': str(e)
+            }
+            execmessages += '\n' + error_msg
             self.statusbar.SetStatusText(_('Failed to create {0}').format(filepath))
             return False
         finally:
@@ -6497,19 +6568,31 @@ class MainFrame(wx.Frame):
     def check_ghostscript(self):
         gs_path = self.settings.get('gs_path')
         if not gs_path:
-            dlg = wx.MessageDialog(
-                self,
-                _('EasyABC needs an external program called GhostScript to generate PDFs. '
-                  'You can get it from https://www.ghostscript.com/download/ '
-                  'or on macOS from https://pages.uoregon.edu/koch/ or with homebrew'),
-                _('Warning'), wx.OK)
+            ghostscript_url = 'https://www.ghostscript.com/download/'
+            macos_ghostscript_url = 'https://pages.uoregon.edu/koch/'
+
+            message = _(
+                'EasyABC needs an external program called Ghostscript to generate PDFs. '
+                'You can get it from %(ghostscript_url)s '
+                'or on macOS from %(macos_ghostscript_url)s or with Homebrew.'
+            ) % {
+                'ghostscript_url': ghostscript_url,
+                'macos_ghostscript_url': macos_ghostscript_url
+            }
+
+            dlg = wx.MessageDialog(self, message, _('Warning'), wx.OK)
             dlg.ShowModal()
             dlg.Destroy()
             return False
         if not resolve_executable_path(gs_path):
+            error_msg = _('%(program)s executable not found: %(path)s.\nPlease install it or set its path in the preferences.') % {
+                'program': 'Ghostscript',
+                'path': gs_path or _('(not set)')
+            }
+            execmessages += '\nAbcToPDF: ' + error_msg
             dlg = wx.MessageDialog(
                 self,
-                _('Ghostscript was not found: %s.\nGo to settings and indicate the path.') % gs_path,
+                error_msg,
                 _('Warning'), wx.OK)
             dlg.ShowModal()
             dlg.Destroy()
@@ -7207,7 +7290,7 @@ class MainFrame(wx.Frame):
 
     def OnOpen(self, evt):
         wildcard = _("ABC file") + " (*.abc;*.txt;*.mcm)|*.abc;*.txt;*.mcm|" + \
-                   _("Midi file") + " (*.mid;*.midi)|*.mid;*.midi|"  + \
+                   _("MIDI file") + " (*.mid;*.midi)|*.mid;*.midi|"  + \
                    _("MusicXML") + " (*.xml;*.mxl;*.musicxml)|*.xml;*.mxl;*.musicxml|"  + \
                    _('Noteworthy Composer file') + " (*.nwc)|*.nwc|" + \
                    _('Any file') + " (*.*)|*"
@@ -7233,7 +7316,7 @@ class MainFrame(wx.Frame):
                     wx.MessageBox(
                         _("Cannot open this file as text.\n\n%(file)s\n\n"
                           "It may be a binary file or a non-text format. "
-                          "To convert a music file (Midi, MusicXML, Noteworthy, ...), "
+                          "To convert a music file (MIDI, MusicXML, Noteworthy, ...), "
                           "use File, Import.") % {'file': path},
                         _("Cannot open file"), wx.OK | wx.ICON_ERROR)
         finally:
@@ -7242,7 +7325,7 @@ class MainFrame(wx.Frame):
     def OnImport(self, evt):
         wildcard = _('Any music file') + " (*.abc;*.txt,*.mcm;*.mid;*.midi;*.xml;*.mxl;*.nwc)|*.abc;*.txt;*.mcm;*.mid;*.midi;*.xml;*.mxl;*.nwc|" + \
                    _('ABC file') + " (*.abc;*.txt;*.mcm)|*.abc;*.txt;*.mcm|" + \
-                   _('Midi file') + " (*.mid;*.midi)|*.mid;*.midi|" + \
+                   _('MIDI file') + " (*.mid;*.midi)|*.mid;*.midi|" + \
                    _('MusicXML') + " (*.xml;*.mxl)|*.xml;*.mxl|" + \
                    _('Noteworthy Composer file') + " (*.nwc)|*.nwc|" + \
                    _('Any file') + " (*.*)|*"
@@ -7603,7 +7686,7 @@ class MainFrame(wx.Frame):
                 (_('&Open...') + '\tCtrl+O', _("Open an existing file"), self.OnOpen, self.disable_in_exclusive_mode),
                 (_("&Close") + '\tCtrl+W', _("Close the current file"), self.OnCloseFile, self.disable_in_exclusive_mode),
                 (),
-                (_("&Import and add..."), _("Import a song in ABC, Midi or MusicXML format and add it to the current document."), self.OnImport, self.disable_in_exclusive_mode),
+                (_("&Import and add..."), _("Import a song in ABC, MIDI or MusicXML format and add it to the current document."), self.OnImport, self.disable_in_exclusive_mode),
                 (),
                 (_("&Export selected"), [
                     (_('as &PDF...'), '', self.OnExportPDF),
@@ -7669,7 +7752,7 @@ class MainFrame(wx.Frame):
                 (_("&Select all") + "\tCtrl+A", '', self.OnSelectAll)]),
             (_("&Settings") , [
                 (_("&ABC settings") + '...', "", self.OnAbcSettings),
-                (_("&Midi device settings") + "...", "", self.OnMidiSettings),
+                (_("&MIDI device settings") + "...", "", self.OnMidiSettings),
                 (_("ABC &typing assistance"), self.setup_typing_assistance_menu()),
                 (),
                 (_('&Clear cache') + '...', '', self.OnClearCache), #1.3.6.1 [SS] 2015-1-10 do not use 5003 (on Linux it will add Ctr-S shortcut)
@@ -7685,7 +7768,7 @@ class MainFrame(wx.Frame):
                 (_("Messages"), _("Show warnings and errors"), self.OnShowMessages),
                 (_("Input processed tune"), '', self.OnShowAbcTune),
                 (_("List of Tunes"), '', self.OnShowTunesList),
-                (_("Output midi file"), '', self.OnShowMidiFile),
+                (_("Output MIDI file"), '', self.OnShowMidiFile),
                 (_("Show settings status"), '', self.OnShowSettings)]),
             (_("&Help")     , [
                 (_("EasyABC Documentation"), _("Open EasyABC offline documentation"), self.ShowEasyAbcDocFrame),
@@ -9951,14 +10034,14 @@ class MainFrame(wx.Frame):
 
         if not filename and not notes: # at least one is needed
             raise MidiConversionException(
-                _('Midi conversion needs at least a file name or notes.'))
+                _('MIDI conversion needs at least a file name or notes.'))
 
         if not filename and notes: # Case of recording
             return self.internal_midi_conversion(filename, notes)
 
         if not os.path.isfile(filename):
             raise MidiConversionException(
-                _('Midi file not found: %(path)s.') % {'path': filename})
+                _('%(type)s file not found: %(path)s.') % {'type': 'MIDI', 'path': filename})
 
         with open(filename, 'rb') as f:
             header = f.read(4)
@@ -9970,7 +10053,7 @@ class MainFrame(wx.Frame):
         resolved_midi2abc = resolve_executable_path(midi2abc_path)
 
         if not resolved_midi2abc:
-            execmessages += '\nMidiToAbc not found (%s), falling back to internal conversion.' % midi2abc_path
+            execmessages += '\nMidi2abc not found (%s), falling back to internal conversion.' % midi2abc_path
             return self.internal_midi_conversion(filename, notes)
 
         cmd = [resolved_midi2abc, '-f', filename]
@@ -9978,8 +10061,12 @@ class MainFrame(wx.Frame):
         try:
             stdout_value, stderr_value, returncode = get_output_from_process(cmd, errors='replace')
         except OSError as e:
-            execmessages += '\n' + str(e)
-            raise MidiConversionException(_('Failed to start midi2abc: %s') % e)
+            error_msg = _('%(program)s failed to start: %(error)s') % {
+                'program': 'midi2abc',
+                'error': str(e)
+            }
+            execmessages += '\n' + error_msg
+            raise MidiConversionException(error_msg)
 
         execmessages += '\n' + stdout_value + stderr_value
         if returncode == 0 and stdout_value:
@@ -9990,7 +10077,7 @@ class MainFrame(wx.Frame):
                 self.AddTextWithUndo('\n' + abc_output + '\n')
                 return True
 
-        error_text = _('%(program)s exited abnormally (errorcode %(error)#8x)') % { 'program': 'MidiToAbc', 'error': returncode & 0xffffffff }
+        error_text = _('%(program)s exited abnormally (errorcode %(error)#8x)') % { 'program': 'Midi2abc', 'error': returncode & 0xffffffff }
         execmessages += '\n' + error_text
         raise MidiConversionException(error_text)
 
