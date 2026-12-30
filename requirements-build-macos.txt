@@ -1,0 +1,4 @@
+-r requirements.txt
+
+# macOS packaging
+py2app==0.28.10

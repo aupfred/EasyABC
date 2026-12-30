@@ -1,0 +1,4 @@
+-r requirements.txt
+
+# Windows packaging
+cx_Freeze

@@ -679,9 +679,10 @@ pip install -r requirements.txt</code></pre>
   <p>The virtual environment is illustrated here with <code>venv</code>, but other
   solutions (<code>uv</code>, <code>virtualenv</code>, <code>conda</code>…) work
   the same way. <code>requirements.txt</code> covers in particular
-  <strong>wxPython 4.2.x</strong> (the GUI framework), <strong>pyparsing</strong>
-  and, for macOS packaging, <strong>py2app</strong>. On Windows also run
-  <code>py -m pip install pywin32 pygame</code> if needed. Then run
+  <strong>wxPython 4.2.x</strong> (the GUI framework) and <strong>pygame-ce</strong>.
+  For packaging the macOS app use <code>pip install -r requirements-build-macos.txt</code> which adds <strong>py2app</strong>.
+  On Windows also run
+  <code>py -m pip install -r requirements-build-windows.txt</code> if needed. Then run
   <code>python3 easy_abc.py</code> (or double-click <code>easy_abc.py</code> on
   Windows); if it crashes, start it from a command window to read the error
   messages.</p>
