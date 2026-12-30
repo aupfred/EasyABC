@@ -5651,9 +5651,9 @@ class MainFrame(wx.Frame):
         if evt.ControlDown() or evt.CmdDown():
             value = self.zoom_slider.GetValue()
             if evt.GetWheelRotation() > 1:
-                value += 50
+                value += 20
             else:
-                value -= 50
+                value -= 20
             if value < self.zoom_slider.GetMin():
                 value = self.zoom_slider.GetMin()
             if value > self.zoom_slider.GetMax():
@@ -5812,11 +5812,36 @@ class MainFrame(wx.Frame):
             self.music_pane.redraw()
 
     def OnZoomSliderClick(self, evt):
-        if evt.ControlDown() or evt.ShiftDown():
+        if evt.ControlDown() and evt.ShiftDown():
+            self.ZoomToWidth()
+        elif evt.ControlDown() or evt.ShiftDown():
             self.zoom_slider.SetValue(1000)
             self.OnZoomSlider(None)
         else:
             evt.Skip()
+
+    def ZoomToWidth(self):
+        page = self.music_pane.current_page
+
+        if page is None or page.svg_width <= 0:
+            return
+
+        available_width = self.music_pane.GetClientSize().width
+
+        # Leave a small margin for the scrollbar
+        available_width -= 20
+
+        zoom = available_width / page.svg_width
+
+        # Convert to slider units
+        value = round(zoom * 1000)
+
+        # Respect slider limits
+        value = max(self.zoom_slider.GetMin(),
+                    min(value, self.zoom_slider.GetMax()))
+
+        self.zoom_slider.SetValue(value)
+        self.OnZoomSlider(None)
 
     def OnPlayTimer(self, evt):
         """FAU:MIDIPLAY: the play timer is managing the UI to follow the score and update slider position"""
@@ -6017,7 +6042,7 @@ class MainFrame(wx.Frame):
 
         self.toolbar.AddSeparator()
 
-        self.zoom_slider = self.add_slider_to_toolbar(_('Zoom'), False, value=1000, minValue=500, maxValue=3000, size=(130, -1))
+        self.zoom_slider = self.add_slider_to_toolbar(_('Zoom'), False, value=1000, minValue=600, maxValue=2000, size=(130, -1))
 
         #wx_slider_set_tick_freq(self.zoom_slider, 10)
         self.Bind(wx.EVT_SLIDER, self.OnZoomSlider, self.zoom_slider)
@@ -10187,7 +10212,9 @@ class MainFrame(wx.Frame):
                     except Exception:
                         pass
         self.bpm_slider.SetValue(settings.get('bpm_slider_value', 0))
-        self.zoom_slider.SetValue(settings.get('score_zoom', 1000))
+        value = settings.get('score_zoom', 1000)
+        value = max(self.zoom_slider.GetMin(), min(value, self.zoom_slider.GetMax()))
+        self.zoom_slider.SetValue(value)
         self.author = settings.get('author', '')
         self.mni_auto_refresh.Check(settings.get('auto_refresh', True))
         self.mni_reduced_margins.Check(settings.get('reduced_margins', True))
