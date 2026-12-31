@@ -45,9 +45,10 @@ Temporary Items
 # Backup files
 *.bak
 
-# Compiled Python
+# Compiled Python and environment
 *.pyc
 *.pyd
+.venv
 
 # Executables/DLL
 *.exe
@@ -56,6 +57,7 @@ Temporary Items
 *.stackdump
 build
 dist
+dmg/Ghostscript.pkg
 .vscode
 *.spec
 *.pdb
