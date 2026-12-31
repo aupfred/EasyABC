@@ -5690,7 +5690,9 @@ class MainFrame(wx.Frame):
         self.update_playback_rate()
 
     def OnBpmSliderClick(self, evt):
-        if evt.ControlDown() or evt.ShiftDown():
+        # Accept Command (⌘) or Control (^) on Mac, and Ctrl on Windows/Linux
+        has_ctrl_or_cmd = evt.ControlDown() or evt.CmdDown()
+        if has_ctrl_or_cmd or evt.ShiftDown():
             self.bpm_slider.SetValue(0)
             self.OnBpmSlider(None)
         else:
@@ -5719,7 +5721,9 @@ class MainFrame(wx.Frame):
         self.settings['follow_score_timing_offset'] = event.Selection
 
     def OnTimingSliderClick(self, evt):
-        if evt.ControlDown() or evt.ShiftDown():
+        # Accept Command (⌘) or Control (^) on Mac, and Ctrl on Windows/Linux
+        has_ctrl_or_cmd = evt.ControlDown() or evt.CmdDown()
+        if has_ctrl_or_cmd or evt.ShiftDown():
             self.timing_slider.SetValue(0)
             self.settings['follow_score_timing_offset'] = 0
         else:
@@ -5812,9 +5816,11 @@ class MainFrame(wx.Frame):
             self.music_pane.redraw()
 
     def OnZoomSliderClick(self, evt):
-        if evt.ControlDown() and evt.ShiftDown():
+        # Accept Command (⌘) or Control (^) on Mac, and Ctrl on Windows/Linux
+        has_ctrl_or_cmd = evt.ControlDown() or evt.CmdDown()
+        if has_ctrl_or_cmd and evt.ShiftDown():
             self.ZoomToWidth()
-        elif evt.ControlDown() or evt.ShiftDown():
+        elif has_ctrl_or_cmd or evt.ShiftDown():
             self.zoom_slider.SetValue(1000)
             self.OnZoomSlider(None)
         else:
@@ -9125,6 +9131,21 @@ class MainFrame(wx.Frame):
 
     def OnUpdate(self, evt):
         c = evt.GetKeyCode()
+        # Accept Command (⌘) or Control (^) on Mac, and Ctrl on Windows/Linux
+        has_ctrl_or_cmd = evt.ControlDown() or evt.CmdDown()
+        if has_ctrl_or_cmd and self.editor.HasFocus():
+            # on mac Cmd + Caps Lock will wrongly zoom out the editor
+            if c == wx.WXK_CAPITAL:
+                return
+            if c in (ord('='), ord('+'), wx.WXK_NUMPAD_ADD):
+                self.editor.ZoomIn()
+                return
+            if c in (ord('-'), wx.WXK_NUMPAD_SUBTRACT):
+                self.editor.ZoomOut()
+                return
+            if c in (ord('0'), ord('à'), ord('À'), wx.WXK_NUMPAD0):
+                self.editor.SetZoom(0)
+                return
         if c == wx.WXK_ESCAPE and self.IsFullScreen():
             self.toggle_fullscreen(evt)
         elif c == 344: #F5

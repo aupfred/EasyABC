@@ -11,7 +11,7 @@ on:
       abctools_ver:
         description: 'abctools version (abcplus cosmopolitan bundle: abcm2ps + abcmidi + abcpp + abc2prt)'
         type: string
-        default: '20261023-cosmo'  # keep in sync with ABCTOOLS_VER default below
+        default: '20261120-cosmo'  # keep in sync with ABCTOOLS_VER default below
       abcm2ps_ver:
         description: 'abcm2ps fossil version (tag e.g. v8.14.18, or trunk)'
         type: string
@@ -19,7 +19,7 @@ on:
       abcmidi_ver:
         description: 'abcMIDI version (archive date on ifdo.ca/~seymour/runabc)'
         type: string
-        default: '2026.10.23'  # keep in sync with ABCMIDI_VER default below
+        default: '2026.11.20'  # keep in sync with ABCMIDI_VER default below
   push:
     tags: ['v*']
 
