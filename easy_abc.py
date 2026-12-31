@@ -7345,14 +7345,14 @@ class MainFrame(wx.Frame):
                     if created:
                         wx.CallAfter(frame.Close)
                 except UnreadableFileError:
-                    if created:
-                        wx.CallAfter(frame.Close)   # ne pas laisser de frame vide orpheline
                     wx.MessageBox(
                         _("Cannot open this file as text.\n\n%(file)s\n\n"
                           "It may be a binary file or a non-text format. "
                           "To convert a music file (MIDI, MusicXML, Noteworthy, ...), "
                           "use File, Import.") % {'file': path},
-                        _("Cannot open file"), wx.OK | wx.ICON_ERROR)
+                        _("Cannot open file"), wx.OK | wx.ICON_ERROR, parent=self)
+                    if created:
+                        wx.CallAfter(frame.Close)
         finally:
             dlg.Destroy() # 1.3.6.3 [JWDJ] 2015-04-21 always clean up dialog window
 
