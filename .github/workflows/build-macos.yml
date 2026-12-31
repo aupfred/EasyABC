@@ -40,9 +40,9 @@ jobs:
       # single point of truth: the default lives HERE (and in the
       # workflow_dispatch input above, which feeds it on manual runs)
       HELPERS_SOURCE: ${{ inputs.helpers_source || 'repo' }}
-      ABCTOOLS_VER: ${{ inputs.abctools_ver || '20261023-cosmo' }}
+      ABCTOOLS_VER: ${{ inputs.abctools_ver || '20261120-cosmo' }}
       ABCM2PS_VER: ${{ inputs.abcm2ps_ver || 'v8.14.18' }}
-      ABCMIDI_VER: ${{ inputs.abcmidi_ver || '2026.10.23' }}
+      ABCMIDI_VER: ${{ inputs.abcmidi_ver || '2026.11.20' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -69,10 +69,9 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel py2app
           # wxPython 4.2.2 (cp312) has a native universal2 wheel:
           # no need to stitch for now.
-          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-build-macos.txt
           # framemanager.py (wx.lib.agw.aui) needs typing_extensions;
           # not needed with the python wheel but kept here in comments just in case
-          # (py2app setup to be modified to include typing_extensions).
           # python -m pip install typing_extensions
 
       # ------------------------------------------------------------------
@@ -243,7 +242,7 @@ jobs:
               || { echo "ERROR: $1 not assimilated to Mach-O (slice $3)" >&2; exit 1; }
           }
 
-          for b in abcm2ps abc2abc abc2midi midi2abc; do assimilate_slice "$b" ""              slices/arm64;   done
+          for b in abcm2ps abc2abc abc2midi midi2abc; do assimilate_slice "$b" ""             slices/arm64;   done
           for b in abcm2ps abc2abc abc2midi midi2abc; do assimilate_slice "$b" "arch -x86_64" slices/x86_64; done
 
           mkdir -p bin

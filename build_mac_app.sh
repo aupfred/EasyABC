@@ -20,6 +20,15 @@ esac
 
 APP="dist/EasyABC.app"
 
+echo "== Patching pygame-ce for py2app recipe =="
+# py2app's pygame recipe hardcodes copying pygame_icon.icns/tiff from the
+# pygame package; pygame-ce wheels don't ship them. Provide substitutes.
+PYGAME_DIR=$(python -c "import pygame, os; print(os.path.dirname(pygame.__file__))")
+if [ ! -f "$PYGAME_DIR/pygame_icon.icns" ]; then
+    cp img/EasyABC.icns "$PYGAME_DIR/pygame_icon.icns"
+fi
+[ -f "$PYGAME_DIR/pygame_icon.tiff" ] || touch "$PYGAME_DIR/pygame_icon.tiff"
+
 echo "== Building py2app ($ARCH) =="
 python setup.py py2app
 

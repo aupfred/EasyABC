@@ -45,10 +45,8 @@ if sys.platform == "darwin":
                          "resources": ["img/ABCFile.icns"],
         #                 'optimize'       : 1,  #2
                          'compressed'     : True,
-        #                 'excludes': ['Tkinter','tcl','tk','_ssl', 'email'],
                          'excludes': ['Tkinter','tcl','tk','_ssl'], #'pygame', 'pygame.pypm'],
-        #                 'includes': ['mechanize', 'urllib', 'socket', 'pygame.pypm' ],
-                         'includes': ['urllib', 'socket', 'pygame.midi', 'pygame.pypm' ],
+                         'includes': ['urllib', 'socket', 'pygame.midi' ],
                          'packages': ['wx', 'pygame'],
                          'plist': {
                                    'CFBundleDocumentTypes': [{
@@ -120,7 +118,7 @@ else:
     includes = [
         # 'mechanize',
         # 'socket',
-        'urllib', 'pygame.midi', 'pygame.pypm'] #, 'win32api', 'win32process']
+        'urllib', 'pygame.midi']
     packages = ['pygame']
 
     # after running build.bat there should be no folders in build\exe.win*\lib
