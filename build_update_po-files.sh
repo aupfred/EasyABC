@@ -3,7 +3,7 @@ set -e
 
 mkdir -p locale
 
-find . -type d \( -name ".venv" -o -name "env" \) -prune -o -name "*.py" -print | xgettext --from-code=UTF-8 -k_ -o locale/easyabc.pot -f -
+find . -type d \( -name ".venv" -o -name "env" -o -name "not used" -o -name "build" -o -name "dist" \) -prune -o -name "*.py" -print | xgettext --from-code=UTF-8 -k_ -o locale/easyabc.pot -f -
 
 for i in locale/*/LC_MESSAGES/easyabc.po
 do

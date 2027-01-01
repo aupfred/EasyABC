@@ -2679,7 +2679,7 @@ class AbcFileSettingsFrame(wx.Panel):
             PathEntry('gs', _('ghostscript executable:'), _('This executable is used to create PDF files'), False, None, None),
             PathEntry('nwc2xml', _('nwc2xml executable:'), _('For NoteWorthy Composer - Windows only'), False, None, None),
             PathEntry('ffmpeg', _('ffmpeg executable:'), _('This executable is used to convert music to compressed formats'), False, None, None),
-            PathEntry('midiplayer', _('midiplayer:'), _('Your preferred MIDI player'), False, None, self.midiplayer_changed),
+            PathEntry('midiplayer', _('MIDI player:'), _('Your preferred MIDI player'), False, None, self.midiplayer_changed),
             PathEntry('soundfont', _('SoundFont:'), _('Your preferred SoundFont (.sf2)'), False, 'SoundFont (*.sf2;*.sf3)|*.sf2;*.sf3', self.soundfont_changed)
         ]
 
@@ -4128,10 +4128,10 @@ class MusicXmlPage(wx.Panel):
         unfold     = wx.StaticText(self, wx.ID_ANY, _('Unfold Repeats'))
         mididata   = wx.StaticText(self, wx.ID_ANY, _('MIDI Data'))
         volta      = wx.StaticText(self, wx.ID_ANY, _('Volta type setting'))
-        numchar    = wx.StaticText(self, wx.ID_ANY, _('characters/line'))
-        numbars    = wx.StaticText(self, wx.ID_ANY, _('bars per line'))
-        credit     = wx.StaticText(self, wx.ID_ANY, _('credit filter'))
-        ulength    = wx.StaticText(self, wx.ID_ANY, _('unit length'))
+        numchar    = wx.StaticText(self, wx.ID_ANY, _('Characters/line'))
+        numbars    = wx.StaticText(self, wx.ID_ANY, _('Bars per line'))
+        credit     = wx.StaticText(self, wx.ID_ANY, _('Credit filter'))
+        ulength    = wx.StaticText(self, wx.ID_ANY, _('Unit length'))
         xmlpage    = wx.StaticText(self, wx.ID_ANY, _('Page settings'))
 
         self.chkXmlCompressed = wx.CheckBox(self, wx.ID_ANY, '')
@@ -10304,7 +10304,7 @@ class MainFrame(wx.Frame):
         required_tools = [
             ('abcm2ps', _('abcm2ps was not found here. You need it to view the music. Go to settings and indicate the path.')),
             ('abc2midi', _('abc2midi was not found here. You need it to play the music. Go to settings and indicate the path.')),
-            ('midi2abc', _('midi2abc was not found here. You need it for score following during playback. Go to settings and indicate the path.')),
+            ('midi2abc', _('midi2abc was not found here. You need it for score following during playback and to import MIDI file. Go to settings and indicate the path.')),
             ('abc2abc', _('abc2abc was not found here. You need it to transpose the music. Go to settings and indicate the path.')),
         ]
 

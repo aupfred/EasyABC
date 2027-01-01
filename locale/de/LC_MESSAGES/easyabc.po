@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EasyABC 1.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 15:41+0100\n"
-"PO-Revision-Date: 2026-12-30 15:59+0100\n"
+"POT-Creation-Date: 2027-01-01 11:20+0100\n"
+"PO-Revision-Date: 2027-01-01 11:21+0100\n"
 "Last-Translator: Bodo Meißner <bomm@users.sourceforge.net>\n"
 "Language-Team: EasyABC <info@nilsliberg.se>\n"
 "Language: de_DE\n"
@@ -19,16 +19,16 @@ msgstr ""
 "X-Poedit-SearchPath-2: tune_elements.py\n"
 "X-Poedit-SearchPath-3: abc_assist_panel.py\n"
 
-#: easyabc_dialogs.py:29 easy_abc.py:7787
+#: easyabc_dialogs.py:29 easy_abc.py:7822
 msgid "About EasyABC"
 msgstr "Über EasyABC"
 
-#: easyabc_dialogs.py:55 easy_abc.py:2561 easy_abc.py:3437 easy_abc.py:4282
-#: easy_abc.py:4346
+#: easyabc_dialogs.py:55 easy_abc.py:2568 easy_abc.py:3444 easy_abc.py:4289
+#: easy_abc.py:4353
 msgid "&Ok"
 msgstr "&OK"
 
-#: easyabc_dialogs.py:88 easy_abc.py:7786 tune_elements.py:730
+#: easyabc_dialogs.py:88 easy_abc.py:7821 tune_elements.py:730
 msgid "Welcome to EasyABC"
 msgstr "Willkommen bei EasyABC"
 
@@ -517,11 +517,11 @@ msgid "6 flats"
 msgstr "6 b"
 
 #: tune_actions.py:955 tune_actions.py:1062 tune_actions.py:2162
-#: easy_abc.py:3399 easy_abc.py:3401
+#: easy_abc.py:3406 easy_abc.py:3408
 msgid "None"
 msgstr "Kein(e)"
 
-#: tune_actions.py:958 easy_abc.py:4264
+#: tune_actions.py:958 easy_abc.py:4271
 msgid "Key signature"
 msgstr "Tonart"
 
@@ -1116,8 +1116,8 @@ msgstr "Vollständige ABC-Spezifikation (englisch)"
 msgid "New tune"
 msgstr "Neues Stück"
 
-#: tune_actions.py:1614 tune_actions.py:2299 easy_abc.py:4824 easy_abc.py:5287
-#: easy_abc.py:6869
+#: tune_actions.py:1614 tune_actions.py:2299 easy_abc.py:4831 easy_abc.py:5294
+#: easy_abc.py:6907
 msgid "Untitled"
 msgstr "Unbenannt"
 
@@ -1165,7 +1165,7 @@ msgstr "In Klammern"
 msgid "Insert annotation or chord"
 msgstr "Füge Anmerkung oder Akkord ein"
 
-#: tune_actions.py:1799 easy_abc.py:7734 tune_elements.py:850
+#: tune_actions.py:1799 easy_abc.py:7769 tune_elements.py:850
 msgid "Dynamics"
 msgstr "Dynamik"
 
@@ -1257,7 +1257,7 @@ msgstr "Note vereinfachen"
 msgid "Book"
 msgstr "Buch"
 
-#: tune_actions.py:2102 easy_abc.py:4460 tune_elements.py:81
+#: tune_actions.py:2102 easy_abc.py:4467 tune_elements.py:81
 msgid "Composer"
 msgstr "Komponist"
 
@@ -1289,7 +1289,7 @@ msgstr "Herkunft"
 msgid "Parts"
 msgstr "Abschnitte"
 
-#: tune_actions.py:2110 easy_abc.py:6032 tune_elements.py:94
+#: tune_actions.py:2110 easy_abc.py:6070 tune_elements.py:94
 msgid "Tempo"
 msgstr "Tempo"
 
@@ -1525,7 +1525,7 @@ msgstr "Lautstärke"
 msgid "Set volume"
 msgstr "Lautstärke einstellen"
 
-#: tune_actions.py:2249 easy_abc.py:2988
+#: tune_actions.py:2249 easy_abc.py:2995
 msgid "Play chords"
 msgstr "Akkorde wiedergeben"
 
@@ -1581,257 +1581,267 @@ msgstr "Einfügen..."
 msgid "Remove"
 msgstr "Entfernen"
 
-#: easy_abc.py:1158 easy_abc.py:1249 easy_abc.py:1339 easy_abc.py:1410
-#: easy_abc.py:1456 easy_abc.py:1932 easy_abc.py:2044 easy_abc.py:2308
-#: easy_abc.py:6588
+#: easy_abc.py:211
+#, python-format
+msgid ""
+"Cannot open this file as ABC text:\n"
+"\n"
+"%(file)s\n"
+"\n"
+"The file appears to be binary, corrupted, or in an unsupported format."
+msgstr ""
+
+#: easy_abc.py:1165 easy_abc.py:1256 easy_abc.py:1346 easy_abc.py:1417
+#: easy_abc.py:1463 easy_abc.py:1939 easy_abc.py:2051 easy_abc.py:2315
+#: easy_abc.py:6626
 #, python-format
 msgid ""
 "%(program)s executable not found: %(path)s.\n"
 "Please install it or set its path in the preferences."
 msgstr ""
 
-#: easy_abc.py:1160 easy_abc.py:1251 easy_abc.py:1341 easy_abc.py:1413
-#: easy_abc.py:1458 easy_abc.py:1934 easy_abc.py:2046 easy_abc.py:2310
-#: easy_abc.py:6590
+#: easy_abc.py:1167 easy_abc.py:1258 easy_abc.py:1348 easy_abc.py:1420
+#: easy_abc.py:1465 easy_abc.py:1941 easy_abc.py:2053 easy_abc.py:2317
+#: easy_abc.py:6628
 msgid "(not set)"
 msgstr ""
 
-#: easy_abc.py:1188 easy_abc.py:1303 easy_abc.py:1358 easy_abc.py:1429
-#: easy_abc.py:1480 easy_abc.py:1950 easy_abc.py:2066 easy_abc.py:6471
-#: easy_abc.py:6522 easy_abc.py:10064
+#: easy_abc.py:1195 easy_abc.py:1310 easy_abc.py:1365 easy_abc.py:1436
+#: easy_abc.py:1487 easy_abc.py:1957 easy_abc.py:2073 easy_abc.py:6509
+#: easy_abc.py:6560 easy_abc.py:10100
 #, fuzzy, python-format
 msgid "%(program)s failed to start: %(error)s"
 msgstr "%(program)s wurde nicht normal beendet (Fehlercode %(error)#8x)"
 
-#: easy_abc.py:1204 easy_abc.py:1313 easy_abc.py:1367 easy_abc.py:1377
-#: easy_abc.py:1961 easy_abc.py:2075 easy_abc.py:10080
+#: easy_abc.py:1211 easy_abc.py:1320 easy_abc.py:1374 easy_abc.py:1384
+#: easy_abc.py:1968 easy_abc.py:2082 easy_abc.py:10116
 #, python-format
 msgid "%(program)s exited abnormally (errorcode %(error)#8x)"
 msgstr "%(program)s wurde nicht normal beendet (Fehlercode %(error)#8x)"
 
-#: easy_abc.py:1318 easy_abc.py:2085
+#: easy_abc.py:1325 easy_abc.py:2092
 msgid "Unknown error"
 msgstr "Unbekannter Fehler"
 
-#: easy_abc.py:1394 easy_abc.py:5755 easy_abc.py:7863 easy_abc.py:10004
+#: easy_abc.py:1401 easy_abc.py:5766 easy_abc.py:7898 easy_abc.py:10040
 msgid "Error"
 msgstr "Fehler"
 
-#: easy_abc.py:1399
+#: easy_abc.py:1406
 msgid "Disassembled MIDI File"
 msgstr "MIDI File umgewandelt"
 
-#: easy_abc.py:1419 easy_abc.py:2032 easy_abc.py:10044
+#: easy_abc.py:1426 easy_abc.py:2039 easy_abc.py:10080
 #, fuzzy, python-format
 msgid "%(type)s file not found: %(path)s."
 msgstr "%(type)s Datei nicht gefunden: %(path)s."
 
-#: easy_abc.py:1439
+#: easy_abc.py:1446
 msgid "midi2abc failed to disassemble the MIDI file."
-msgstr "Dieses Programm wird verwendet, um eine MIDI-Datei umzuwandeln"
+msgstr "Dieses Programm wird verwendet, um eine MIDI-Datei umzuwandeln."
 
-#: easy_abc.py:1666 easy_abc.py:10026
+#: easy_abc.py:1673 easy_abc.py:10062
 #, python-brace-format
 msgid "{0} reported some errors"
 msgstr "{0} meldete Fehler"
 
-#: easy_abc.py:1668 easy_abc.py:10028
+#: easy_abc.py:1675 easy_abc.py:10064
 #, python-brace-format
 msgid "{0} reported some warnings"
 msgstr "{0} meldete Warnungen"
 
-#: easy_abc.py:1966
+#: easy_abc.py:1973
 msgid "No file created so cannot continue"
 msgstr "Keine Datei erzeugt, kann nicht fortsetzen"
 
-#: easy_abc.py:1968
+#: easy_abc.py:1975
 msgid "Abc2midi reported an error. As MIDI file exist, continue..."
 msgstr ""
 "abc2midi hat einen Fehler gemeldet. MIDI-Datei existiert, setze fort..."
 
-#: easy_abc.py:2059
+#: easy_abc.py:2066
 #, python-format
 msgid "Failed to copy NWC file: %s"
 msgstr ""
 
-#: easy_abc.py:2083
+#: easy_abc.py:2090
 #, python-format
 msgid "Error during conversion of %(filename)s: %(error)s"
 msgstr "Fehler beim Konvertieren von  %(filename)s: %(error)s"
 
-#: easy_abc.py:2107
+#: easy_abc.py:2114
 msgid "EasyABC music"
 msgstr "EasyABC-Musik"
 
-#: easy_abc.py:2503
+#: easy_abc.py:2510
 msgid "Field"
 msgstr "Feld"
 
-#: easy_abc.py:2504
+#: easy_abc.py:2511
 msgid "Description"
 msgstr "Beschreibung"
 
-#: easy_abc.py:2529
+#: easy_abc.py:2536
 msgid "Generate incipits file..."
 msgstr "Erzeuge die incipits Datei (Notenanfänge)..."
 
-#: easy_abc.py:2533
+#: easy_abc.py:2540
 msgid "Number of bars to extract:"
 msgstr "Anzahl zu extrahierender Takte:"
 
-#: easy_abc.py:2534
+#: easy_abc.py:2541
 msgid "Maximum number of repeats to extract:"
 msgstr "Maximale Anzahl zu extrahierender Wiederholungen:"
 
-#: easy_abc.py:2535
+#: easy_abc.py:2542
 msgid "Maximum number of titles/subtitles to extract:"
 msgstr "Maximale Anzahl zu extrahierender Titel/Untertitel:"
 
-#: easy_abc.py:2536
+#: easy_abc.py:2543
 msgid "Fields to sort by (eg. T):"
 msgstr "Zu sortierende Felder (z.B. T:)"
 
-#: easy_abc.py:2537
+#: easy_abc.py:2544
 msgid "Number of rows per column:"
 msgstr "Anzahl von Zeilen pro Spalte:"
 
-#: easy_abc.py:2542
+#: easy_abc.py:2549
 msgid "&Two column output"
 msgstr "&Zweispaltige Ausgabe"
 
-#: easy_abc.py:2562 easy_abc.py:3438 easy_abc.py:4283 easy_abc.py:4347
+#: easy_abc.py:2569 easy_abc.py:3445 easy_abc.py:4290 easy_abc.py:4354
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
-#: easy_abc.py:2618
+#: easy_abc.py:2625
 msgid "Abc settings"
 msgstr "Abc-Einstellungen"
 
-#: easy_abc.py:2630
+#: easy_abc.py:2637
 msgid "Abcm2ps"
 msgstr "Abcm2ps"
 
-#: easy_abc.py:2632
+#: easy_abc.py:2639
 msgid "Abc2midi"
 msgstr "Abc2midi"
 
-#: easy_abc.py:2634
+#: easy_abc.py:2641
 msgid "Voices"
 msgstr "Stimmen"
 
-#: easy_abc.py:2635 easy_abc.py:6645 easy_abc.py:7294 easy_abc.py:7329
+#: easy_abc.py:2642 easy_abc.py:6683 easy_abc.py:7335 easy_abc.py:7364
 msgid "MusicXML"
 msgstr "MusicXML"
 
-#: easy_abc.py:2636
+#: easy_abc.py:2643
 msgid "File Settings"
 msgstr "Dateieinstellungen"
 
-#: easy_abc.py:2637
+#: easy_abc.py:2644
 msgid "Colors"
 msgstr "Farben"
 
-#: easy_abc.py:2667
+#: easy_abc.py:2674
 msgid "abcm2ps executable:"
 msgstr "abcm2ps Programm:"
 
-#: easy_abc.py:2667
+#: easy_abc.py:2674
 msgid "This executable is used to display the music"
 msgstr "Dieses Programm wird verwendet, um die Partitur anzuzeigen"
 
-#: easy_abc.py:2668
+#: easy_abc.py:2675
 msgid "abc2midi executable:"
 msgstr "abc2midi Programm:"
 
-#: easy_abc.py:2668
+#: easy_abc.py:2675
 msgid "This executable is used to make the midi file"
 msgstr "Dieses Programm wird verwendet, um eine MIDI-Datei zu erzeugen"
 
-#: easy_abc.py:2669
+#: easy_abc.py:2676
 msgid "abc2abc executable:"
 msgstr "abc2abc Programm:"
 
-#: easy_abc.py:2669
+#: easy_abc.py:2676
 msgid "This executable is used to transpose the music"
 msgstr "Dieses Programm wird zum Transponieren der Musik verwendet"
 
-#: easy_abc.py:2671
+#: easy_abc.py:2678
 msgid "midi2abc executable:"
 msgstr "midi2abc Programm:"
 
-#: easy_abc.py:2671
+#: easy_abc.py:2678
 msgid "This executable is used to disassemble the output midi file"
 msgstr "Dieses Programm wird verwendet, um eine Midi Datei umzuwandeln"
 
-#: easy_abc.py:2672
+#: easy_abc.py:2679
 msgid "ghostscript executable:"
 msgstr "ghostscript Programm:"
 
-#: easy_abc.py:2672
+#: easy_abc.py:2679
 msgid "This executable is used to create PDF files"
 msgstr "Dieses Programm wird verwendet um PDF-Dateien zu erzeugen"
 
-#: easy_abc.py:2673
+#: easy_abc.py:2680
 msgid "nwc2xml executable:"
 msgstr "nwc2xml Programm:"
 
-#: easy_abc.py:2673
+#: easy_abc.py:2680
 msgid "For NoteWorthy Composer - Windows only"
 msgstr "Für NoteWorthy Composer - nur Windows"
 
-#: easy_abc.py:2674
+#: easy_abc.py:2681
 msgid "ffmpeg executable:"
 msgstr "ffmpeg Programm:"
 
-#: easy_abc.py:2674
+#: easy_abc.py:2681
 msgid "This executable is used to convert music to compressed formats"
 msgstr "Dieses Programm wird benutzt, um komprimierte Musikdateien zu erzeugen"
 
-#: easy_abc.py:2675
-msgid "midiplayer:"
-msgstr "midiplayer:"
+#: easy_abc.py:2682
+msgid "MIDI player:"
+msgstr "MIDI player:"
 
-#: easy_abc.py:2675
+#: easy_abc.py:2682
 msgid "Your preferred MIDI player"
 msgstr "Ihr bevorzugter MIDI player"
 
-#: easy_abc.py:2676
+#: easy_abc.py:2683
 msgid "SoundFont:"
 msgstr "SoundFont:"
 
-#: easy_abc.py:2676
+#: easy_abc.py:2683
 msgid "Your preferred SoundFont (.sf2)"
 msgstr "Ihre bevorzugte SoundFont-Datei (.sf2) (Instrumentenklänge)"
 
-#: easy_abc.py:2687 easy_abc.py:2755
+#: easy_abc.py:2694 easy_abc.py:2762
 msgid "File paths to required executables"
 msgstr "Dateipfade zu den notwendigen Programmen"
 
-#: easy_abc.py:2719 easy_abc.py:2801 easy_abc.py:2825
+#: easy_abc.py:2726 easy_abc.py:2808 easy_abc.py:2832
 msgid "[default]"
 msgstr "Vorgabe"
 
-#: easy_abc.py:2735
+#: easy_abc.py:2742
 msgid "If empty, reset to default"
 msgstr "Auf Vorgabe setzen, falls leer"
 
-#: easy_abc.py:2739 easy_abc.py:3518
+#: easy_abc.py:2746 easy_abc.py:3525
 msgid "Browse..."
 msgstr "Durchsuchen..."
 
-#: easy_abc.py:2758
+#: easy_abc.py:2765
 msgid "Include file header when rendering tunes"
 msgstr "Datei-Header einbeziehen zum Rendern der Stücke"
 
-#: easy_abc.py:2761
+#: easy_abc.py:2768
 msgid "Extra MIDI player parameters"
 msgstr "Extra-Parameter für MIDI-Player"
 
-#: easy_abc.py:2769
+#: easy_abc.py:2776
 msgid "Restore settings"
 msgstr "Einstellungen wiederherstellen"
 
-#: easy_abc.py:2770
+#: easy_abc.py:2777
 msgid ""
 "Restore default file paths to abcm2ps, abc2midi, abc2abc, ghostscript when "
 "blank"
@@ -1839,12 +1849,12 @@ msgstr ""
 "Wiederherstellen der Standard-Dateipfade zu abcm2ps, abc2midi, abc2abc, "
 "ghostscript, wenn leer gelassen"
 
-#: easy_abc.py:2806
+#: easy_abc.py:2813
 msgid "Choose a file"
 msgstr "Wählen Sie eine Datei"
 
 # Here we have a typo in the Source text : abcmp2s -> abcm2ps
-#: easy_abc.py:2913
+#: easy_abc.py:2920
 msgid ""
 "This button will restore some of the paths to the executables (abcmp2s, "
 "abc2midi, etc.) to their defaults. In order that the program knows which "
@@ -1859,72 +1869,72 @@ msgstr ""
 "kompletten Inhalt auswählen und mit Strg-X löschen. Wenn Sie das noch nicht "
 "getan haben, klicken Sie \"Abbrechen\" und versuchen Sie es erneut."
 
-#: easy_abc.py:2917 easy_abc.py:3763 easy_abc.py:8105
+#: easy_abc.py:2924 easy_abc.py:3770 easy_abc.py:8140
 msgid "Proceed?"
 msgstr "Fortsetzen?"
 
-#: easy_abc.py:2989
+#: easy_abc.py:2996
 msgid "Ignore Dynamics"
 msgstr "Dynamik ignorieren"
 
-#: easy_abc.py:2990
+#: easy_abc.py:2997
 msgid "Ignore Fermatas"
 msgstr "Fermaten ignorieren"
 
-#: easy_abc.py:2991
+#: easy_abc.py:2998
 msgid "No Grace Notes"
 msgstr "Keine Vorschlagnoten"
 
-#: easy_abc.py:2992
+#: easy_abc.py:2999
 msgid "Barfly Mode"
 msgstr "Barfly Modus"
 
-#: easy_abc.py:2993
+#: easy_abc.py:3000
 msgid "Count in"
 msgstr "Einzählen"
 
-#: easy_abc.py:2996
+#: easy_abc.py:3003
 msgid "gchord pattern"
 msgstr "gchord Muster"
 
-#: easy_abc.py:3004
+#: easy_abc.py:3011
 msgid "Instrument for playback"
 msgstr "Instrument für Notenwiedergabe"
 
-#: easy_abc.py:3008
+#: easy_abc.py:3015
 msgid "Instrument for chord's playback"
 msgstr "Instrument für Akkorde"
 
-#: easy_abc.py:3012
+#: easy_abc.py:3019
 msgid "Instrument for bass chord's playback"
 msgstr "Instrument für Bass"
 
-#: easy_abc.py:3018
+#: easy_abc.py:3025
 msgid "Default Tempo"
 msgstr "Standardtempo"
 
-#: easy_abc.py:3021
+#: easy_abc.py:3028
 msgid "Transposition"
 msgstr "Transponierung"
 
-#: easy_abc.py:3024
+#: easy_abc.py:3031
 msgid "Tuning"
 msgstr "Stimmung"
 
-#: easy_abc.py:3059
+#: easy_abc.py:3066
 msgid "Quarter notes per minute"
 msgstr "Viertelnoten pro Minute"
 
-#: easy_abc.py:3060
+#: easy_abc.py:3067
 msgid "Volume level for chordal accompaniment"
 msgstr "Lautstärke für Akkordbegleitung"
 
-#: easy_abc.py:3061
+#: easy_abc.py:3068
 msgid "Volume level for bass accompaniment"
 msgstr "Lautstärke für Bassbegleitung"
 
 # Don’t know what „Barfly“ is. So I left it untranslated
-#: easy_abc.py:3062
+#: easy_abc.py:3069
 msgid ""
 "The Barfly stress model is enabled provided the rhythm designator (R:) is "
 "recognized"
@@ -1932,35 +1942,35 @@ msgstr ""
 "Das Barfly-Betonungsmodell ist eingeschaltet, vorausgesetzt die "
 "Rhythmusangabe (R:) wurde erkannt"
 
-#: easy_abc.py:3063
+#: easy_abc.py:3070
 msgid "Dynamic markings like ff mp pp etc. are ignored if enabled"
 msgstr "Dynamikangaben wie ff, mp, pp etc. werden ignoriert, wenn ausgewählt"
 
-#: easy_abc.py:3064
+#: easy_abc.py:3071
 msgid "Fermata markings are ignored if enabled"
 msgstr "Fermaten werden ignoriert, wenn ausgewählt"
 
-#: easy_abc.py:3065
+#: easy_abc.py:3072
 msgid "Grace notes are ignored if enabled"
 msgstr "Vorschlagnoten werden ignoriert, wenn ausgewählt"
 
-#: easy_abc.py:3066
+#: easy_abc.py:3073
 msgid "Transpose by the number of semitones"
 msgstr "Transponiere um die Anzahl an Halbtonschritten"
 
-#: easy_abc.py:3067
+#: easy_abc.py:3074
 msgid "Frequency of A in Hz"
 msgstr "Frequenz von A in Hz"
 
-#: easy_abc.py:3068
+#: easy_abc.py:3075
 msgid "Two rest bars before music starts"
 msgstr "Zwei Pausentakte vor der Musik"
 
-#: easy_abc.py:3069
+#: easy_abc.py:3076
 msgid "Volume of melody line if the tune does not have any voices"
 msgstr "Lautstärke der Melodie wenn das Stück keine Stimmen enthält"
 
-#: easy_abc.py:3103
+#: easy_abc.py:3110
 msgid ""
 "f = fundamental\n"
 "c = chord\n"
@@ -1994,32 +2004,32 @@ msgstr ""
 "I -> G,,\n"
 "J -> B,"
 
-#: easy_abc.py:3223
+#: easy_abc.py:3230
 msgid "Separate defaults per voice"
 msgstr "Separate Standardwerte je Stimme"
 
-#: easy_abc.py:3228
+#: easy_abc.py:3235
 msgid "Default instrument:"
 msgstr "Standardinstrument:"
 
-#: easy_abc.py:3229
+#: easy_abc.py:3236
 msgid "Main Volume:"
 msgstr "Gesamtlautstärke:"
 
-#: easy_abc.py:3230
+#: easy_abc.py:3237
 msgid "L/R Balance:"
 msgstr "L/R Balance:"
 
-#: easy_abc.py:3260
+#: easy_abc.py:3267
 #, python-format
 msgid "Voice n.%d: "
 msgstr "Stimme nr.%d: "
 
-#: easy_abc.py:3283
+#: easy_abc.py:3290
 msgid "&Reset"
 msgstr "&Zurücksetzen"
 
-#: easy_abc.py:3297
+#: easy_abc.py:3304
 msgid ""
 "The instrument for all voices is set to the default midi program. The volume "
 "and pan are set to 96/64."
@@ -2027,19 +2037,19 @@ msgstr ""
 "Das Instrument für alle Stimmen wird auf das Standard-MIDI-Programm "
 "zurückgesetzt. Die Lautstärke und Balance werden auf 96/64 gestellt."
 
-#: easy_abc.py:3391
+#: easy_abc.py:3398
 msgid "MIDI device settings"
 msgstr "MIDI-Geräteeinstellungen"
 
-#: easy_abc.py:3396
+#: easy_abc.py:3403
 msgid "Input device"
 msgstr "MIDI-Eingabegerät"
 
-#: easy_abc.py:3397
+#: easy_abc.py:3404
 msgid "Output device"
 msgstr "MIDI-Ausgabegerät"
 
-#: easy_abc.py:3482
+#: easy_abc.py:3489
 msgid ""
 "The options in this page controls how the music score is displayed.\n"
 "\n"
@@ -2047,212 +2057,212 @@ msgstr ""
 "Die Optionen auf dieser Seite bestimmen die Darstellung der Notensysteme.\n"
 "\n"
 
-#: easy_abc.py:3485
+#: easy_abc.py:3492
 msgid "No page settings"
 msgstr "Keine Seiteneinstellungen"
 
-#: easy_abc.py:3486
+#: easy_abc.py:3493
 msgid "EasyABC defaults"
 msgstr "EasyABC Standardeinstellungen"
 
 # Don’t now if it means:
 # * use bar numbers (einbeziehen)
 # * show bar numbers (anzeigen)
-#: easy_abc.py:3487
+#: easy_abc.py:3494
 msgid "Include bar numbers"
 msgstr "Taktnummern anzeigen"
 
-#: easy_abc.py:3488
+#: easy_abc.py:3495
 msgid "Add X reference number"
 msgstr "X: Referenznummer hinzufügen"
 
-#: easy_abc.py:3489
+#: easy_abc.py:3496
 msgid "Suppress lyrics"
 msgstr "Liedtexte unterdrücken"
 
-#: easy_abc.py:3490
+#: easy_abc.py:3497
 msgid "Ignore line ends"
 msgstr "Zeilenenden ignorieren"
 
-#: easy_abc.py:3491
+#: easy_abc.py:3498
 msgid "Left margin (cm)"
 msgstr "Linker Rand (cm)"
 
-#: easy_abc.py:3492
+#: easy_abc.py:3499
 msgid "Right margin (cm)"
 msgstr "Rechter Rand (cm)"
 
-#: easy_abc.py:3493
+#: easy_abc.py:3500
 msgid "Top margin (cm)"
 msgstr "Oberer Rand (cm)"
 
-#: easy_abc.py:3494
+#: easy_abc.py:3501
 msgid "Bottom margin (cm)"
 msgstr "Unterer Rand (cm)"
 
-#: easy_abc.py:3496
+#: easy_abc.py:3503
 msgid "Page width (cm)"
 msgstr "Seitenbreite (cm)"
 
-#: easy_abc.py:3497
+#: easy_abc.py:3504
 msgid "Page height (cm)"
 msgstr "Seitenhöhe (cm)"
 
-#: easy_abc.py:3499
+#: easy_abc.py:3506
 msgid "Scale factor (eg. 0.8)"
 msgstr "Skalierungsfaktor (z.B. 0.8)"
 
-#: easy_abc.py:3507
+#: easy_abc.py:3514
 msgid "Extra parameters"
 msgstr "Extra-Parameter"
 
-#: easy_abc.py:3509
+#: easy_abc.py:3516
 msgid "Format file"
 msgstr "Formatdatei"
 
-#: easy_abc.py:3528 easy_abc.py:3529 easy_abc.py:3530 easy_abc.py:3531
-#: easy_abc.py:3532 easy_abc.py:3533
+#: easy_abc.py:3535 easy_abc.py:3536 easy_abc.py:3537 easy_abc.py:3538
+#: easy_abc.py:3539 easy_abc.py:3540
 #, python-brace-format
 msgid "The default is {0}"
 msgstr "Die Voreinstellung ist {0}"
 
-#: easy_abc.py:3534
+#: easy_abc.py:3541
 msgid "Additional command line parameters to abcm2ps"
 msgstr "Zusätzliche Kommandozeilenparameter für abcm2ps"
 
-#: easy_abc.py:3535
+#: easy_abc.py:3542
 msgid "Right click the mouse to remove all choices"
 msgstr ""
 "Klicken Sie mit der rechten Maustaste um alle Auswahlmöglichkeiten zu "
 "entfernen"
 
-#: easy_abc.py:3545
+#: easy_abc.py:3552
 msgid "Use the factory page settings of EasyABC"
 msgstr "Verwende die Standard-Seiteneinstellungen von EasyABC"
 
-#: easy_abc.py:3547
+#: easy_abc.py:3554
 msgid "Do not add page settings"
 msgstr "Keine Seiteneinstellungen hinzufügen"
 
-#: easy_abc.py:3590
+#: easy_abc.py:3597
 #, python-brace-format
 msgid "Scales the separation between staff lines. Recommended value is {0}."
 msgstr "Skaliert den Abstand zwischen den Notenzeilen. Empfohlener Wert: {0}"
 
-#: easy_abc.py:3763
+#: easy_abc.py:3770
 msgid "This will remove the selections in the combobox."
 msgstr "Dies entfernt alle Auswahlmöglichkeiten aus der Liste."
 
-#: easy_abc.py:3780
+#: easy_abc.py:3787
 msgid "Find PostScript format file"
 msgstr "Wähle die PostScript-Formatdatei"
 
-#: easy_abc.py:3814
+#: easy_abc.py:3821
 msgid "Configure colors for:"
 msgstr "Farben einstellen für:"
 
-#: easy_abc.py:3815
+#: easy_abc.py:3822
 msgid "Light Mode"
 msgstr "Hellen Modus"
 
-#: easy_abc.py:3816
+#: easy_abc.py:3823
 msgid "Dark Mode"
 msgstr "Dunklen Modus"
 
-#: easy_abc.py:3830
+#: easy_abc.py:3837
 msgid "Colors for note highlighting in music score"
 msgstr "Farben für hervorgehobene Noten im Notenbild"
 
-#: easy_abc.py:3831
+#: easy_abc.py:3838
 msgid "Colors of ABC code highlighting in editor"
 msgstr "Farben für die ABC-Code-Hervorhebung im Editor"
 
-#: easy_abc.py:3841
+#: easy_abc.py:3848
 msgid "Note highlight color"
 msgstr "Farbe für hervorgehobene Noten"
 
 # keep translation short to reduce space
-#: easy_abc.py:3848
+#: easy_abc.py:3855
 msgid "Note highlight color when follow score"
 msgstr "Farbe für aktuelle Note bei Folgen in Partitur"
 
-#: easy_abc.py:3863
+#: easy_abc.py:3870
 msgid "Keep music score in warm light mode"
 msgstr "Notenblatt in warm-hellem Modus lassen"
 
-#: easy_abc.py:3866
+#: easy_abc.py:3873
 msgid "Custom background:"
 msgstr "Wählbarer Hintergrund:"
 
-#: easy_abc.py:3880
+#: easy_abc.py:3887
 msgid "Default color"
 msgstr "Standardfarbe"
 
-#: easy_abc.py:3881
+#: easy_abc.py:3888
 msgid "Color of chords"
 msgstr "Farbe für Akkorde"
 
-#: easy_abc.py:3882
+#: easy_abc.py:3889
 msgid "Color of bars"
 msgstr "Farbe für Taktstriche"
 
-#: easy_abc.py:3883
+#: easy_abc.py:3890
 msgid "Color of comment"
 msgstr "Farbe für Kommentar"
 
-#: easy_abc.py:3884
+#: easy_abc.py:3891
 msgid "Color of instructions/commands"
 msgstr "Farben für Befehle"
 
-#: easy_abc.py:3885
+#: easy_abc.py:3892
 msgid "Color of field index"
 msgstr "Farbe für Feldindex"
 
-#: easy_abc.py:3886
+#: easy_abc.py:3893
 msgid "Color of ABC fields"
 msgstr "Farbe für ABC-Felder"
 
-#: easy_abc.py:3887
+#: easy_abc.py:3894
 msgid "Color of ABC fields value"
 msgstr "Farbe für Werte der ABC-Felder"
 
-#: easy_abc.py:3888
+#: easy_abc.py:3895
 msgid "Color of embedded ABC fields"
 msgstr "Farbe für eingebettete ABC-Felder"
 
-#: easy_abc.py:3889
+#: easy_abc.py:3896
 msgid "Color of embedded ABC fields values"
 msgstr "Farbe für Werte der eingebetteten ABC-Felder"
 
-#: easy_abc.py:3890
+#: easy_abc.py:3897
 msgid "Color of string"
 msgstr "Farbe für Freitext"
 
-#: easy_abc.py:3891
+#: easy_abc.py:3898
 msgid "Color of lyrics"
 msgstr "Farbe für Liedtext"
 
-#: easy_abc.py:3892
+#: easy_abc.py:3899
 msgid "Color of ornament"
 msgstr "Farbe für Ornamente"
 
-#: easy_abc.py:3893
+#: easy_abc.py:3900
 msgid "Color of ornament plus"
 msgstr "Farbe für Ornament Plus +"
 
-#: easy_abc.py:3894
+#: easy_abc.py:3901
 msgid "Color of ornament excl"
 msgstr "Farbe für Ornament Ausrufezeichen"
 
-#: easy_abc.py:3895
+#: easy_abc.py:3902
 msgid "Color of grace notes"
 msgstr "Farbe für Vorschlagnoten"
 
-#: easy_abc.py:3925
+#: easy_abc.py:3932
 msgid "Restore default colors"
 msgstr "Standardfarben wiederherstellen"
 
-#: easy_abc.py:4115
+#: easy_abc.py:4122
 msgid ""
 "The settings on this page control behaviour of the functions abc2xml and "
 "xml2abc.\n"
@@ -2269,57 +2279,57 @@ msgstr ""
 "erhalten Sie weitere Erklärungen. Weiterführende Dokumentation finden Sie "
 "auf Wim Vrees Website.\n"
 
-#: easy_abc.py:4118
+#: easy_abc.py:4125
 msgid "abc2xml options"
 msgstr "abc2xml Optionen"
 
-#: easy_abc.py:4119
+#: easy_abc.py:4126
 msgid "Compressed xml"
 msgstr "Komprimiertes XML"
 
-#: easy_abc.py:4120
+#: easy_abc.py:4127
 msgid "xml2abc option"
 msgstr "xml2abc Optionen"
 
-#: easy_abc.py:4121
+#: easy_abc.py:4128
 msgid "Unfold Repeats"
 msgstr "Wiederholungen ausklappen"
 
-#: easy_abc.py:4122
+#: easy_abc.py:4129
 msgid "MIDI Data"
 msgstr "MIDI Daten"
 
-#: easy_abc.py:4123
+#: easy_abc.py:4130
 msgid "Volta type setting"
 msgstr "Einstellungen für Volta typen"
 
-#: easy_abc.py:4124
-msgid "characters/line"
+#: easy_abc.py:4131
+msgid "Characters/line"
 msgstr "Zeichen/Zeile"
 
-#: easy_abc.py:4125
-msgid "bars per line"
+#: easy_abc.py:4132 easy_abc.py:4275
+msgid "Bars per line"
 msgstr "Takte pro Zeile"
 
-#: easy_abc.py:4126
-msgid "credit filter"
+#: easy_abc.py:4133
+msgid "Credit filter"
 msgstr "Autorenfilter"
 
-#: easy_abc.py:4127
-msgid "unit length"
+#: easy_abc.py:4134
+msgid "Unit length"
 msgstr "Standard-Notenwert"
 
-#: easy_abc.py:4128
+#: easy_abc.py:4135
 msgid "Page settings"
 msgstr "Seiteneinstellungen"
 
-#: easy_abc.py:4152
+#: easy_abc.py:4159
 msgid "When checked, abc2xml produces compressed xml files with extension mxl."
 msgstr ""
 "Wenn aktiviert, produziert abc2xml komprimierte xml-Dateien mit der "
 "Erweiterung mxl."
 
-#: easy_abc.py:4154
+#: easy_abc.py:4161
 msgid ""
 "When checked, xml2abc turns off repeat translation and instead unfolds "
 "simple repeats."
@@ -2327,7 +2337,7 @@ msgstr ""
 "Wenn aktiviert, übersetzt xml2abc die Wiederholungen nicht sondern faltet "
 "sie aus."
 
-#: easy_abc.py:4156
+#: easy_abc.py:4163
 msgid ""
 "When checked, xml2abc outputs commands for midi volume and panning and the "
 "channel number. These commands are output in addition to the midi program "
@@ -2337,7 +2347,7 @@ msgstr ""
 "und die Kanalnummer. Diese Kommandos werden zusätzlich zur Midi "
 "Programmnummer erzeugt, wenn diese im xml file enthalten ist."
 
-#: easy_abc.py:4158
+#: easy_abc.py:4165
 msgid ""
 "The page format includes 6 numbers, eg. 0.7,25,15,1.2,1.2,1.2,1.2 which sets "
 "the scale to 0.7, the page height to 25 cm, the page width to 15 cm, and "
@@ -2349,7 +2359,7 @@ msgstr ""
 "(links, rechts, oben, unten) auf 1.2 cm einstellen. Wenn das Seitenformat "
 "leer ist werden Voreinstellungen angenonmmen."
 
-#: easy_abc.py:4160
+#: easy_abc.py:4167
 msgid ""
 "Unless CPL is 0, it sets the maximum length for ABC output to CPL "
 "characters. The default is 100 characters. An integer number of bars, at "
@@ -2359,7 +2369,7 @@ msgstr ""
 "ABC - Ausgabe eingestellt. Die Voreinstellung ist 100 Zeichen. Eine Anzahl "
 "von ganzen Takten, mindestens einer, wird immer ausgegeben."
 
-#: easy_abc.py:4162
+#: easy_abc.py:4169
 msgid ""
 "When not zero, BPL sets the number of bars per line. If both CPL and BPL is "
 "given, only CPL is used."
@@ -2367,7 +2377,7 @@ msgstr ""
 "Wenn nicht null, dann setzt BPL die Anzahl von Takten pro Zeile. Wenn beide "
 "CPL und BPL angegeben sind, wird nur CPL verwendet."
 
-#: easy_abc.py:4164
+#: easy_abc.py:4171
 msgid ""
 "This filter tries to eliminate redundant T: fields. A higher level (up to 6) "
 "does less filtering. The default is 0 which filters as much as possible."
@@ -2376,7 +2386,7 @@ msgstr ""
 "(bis zu 6) filtert weniger. Die Voreinstellung ist 0 und filtert so viel wie "
 "möglich."
 
-#: easy_abc.py:4166
+#: easy_abc.py:4173
 msgid ""
 "Unless D is 0, it sets the unit length for the output to abc field command "
 "L: 1/D. This overrides the computation of the optimal unit length."
@@ -2384,7 +2394,7 @@ msgstr ""
 "Wenn D nicht 0 ist, stellt es den Standardnotenwert für die ABC-Kopfzeile L: "
 "1/D ein. Diese überschreibt die Berechnung des optimalen Standardnotenwertes."
 
-#: easy_abc.py:4168
+#: easy_abc.py:4175
 #, python-format
 msgid ""
 "The default (V=0) translates volta brackets in all voices. V=1 prevents "
@@ -2409,166 +2419,162 @@ msgstr ""
 "Dies hat die gleiche Wirkung auf die Ausgabe von abcm2ps wie V=1, aber der "
 "ABC-Code ist nicht geeignet für abc2midi."
 
-#: easy_abc.py:4259
+#: easy_abc.py:4266
 msgid "ABC Options"
 msgstr "ABC-Einstellungen"
 
-#: easy_abc.py:4265 easy_abc.py:5975
+#: easy_abc.py:4272 easy_abc.py:6013
 msgid "Metre"
 msgstr "Taktart"
 
-#: easy_abc.py:4266
+#: easy_abc.py:4273
 msgid "Default note length"
 msgstr "Standardnotenwert"
 
-#: easy_abc.py:4267 easy_abc.py:4460 easy_abc.py:4920
+#: easy_abc.py:4274 easy_abc.py:4467 easy_abc.py:4926
 msgid "Title"
 msgstr "Titel"
 
-#: easy_abc.py:4268
-msgid "Bars per line"
-msgstr "Takte pro Zeile"
-
-#: easy_abc.py:4269
+#: easy_abc.py:4276
 msgid "Numbers of notes in anacrusis"
 msgstr "Anzahl der Noten im Auftakt"
 
-#: easy_abc.py:4277
+#: easy_abc.py:4284
 msgid "Detect triplets"
 msgstr "Triolen erkennen"
 
-#: easy_abc.py:4278
+#: easy_abc.py:4285
 msgid "Detect broken rythms"
 msgstr "Punktierten Rhythmus erkennen"
 
-#: easy_abc.py:4279
+#: easy_abc.py:4286
 msgid "Use slurs on triplets"
 msgstr "Bögen an Triolen verwenden"
 
-#: easy_abc.py:4280
+#: easy_abc.py:4287
 msgid "Use slurs on eights (useful for some waltzes)"
 msgstr "Bögen an Achteln verwenden (nützlich bei einigen Walzern)"
 
-#: easy_abc.py:4281
+#: easy_abc.py:4288
 msgid "Use slurs on first pair of sixteenth (useful for some 16th polskas)"
 msgstr ""
 "Bögen am ersten Paar von Sechzehnteln verwenden (nützlich für einige 16tel "
 "Polskas)"
 
-#: easy_abc.py:4336
+#: easy_abc.py:4343
 msgid "Errors"
 msgstr "Fehler"
 
-#: easy_abc.py:4385
+#: easy_abc.py:4392
 msgid "Converting..."
 msgstr "Konvertiere..."
 
-#: easy_abc.py:4453
+#: easy_abc.py:4460
 msgid "Find what"
 msgstr "Wonach suchen"
 
-#: easy_abc.py:4460
+#: easy_abc.py:4467
 msgid "Lyrics"
 msgstr "Liedtext"
 
-#: easy_abc.py:4468
+#: easy_abc.py:4475
 msgid "Sort by title"
 msgstr "Nach Titel sortieren"
 
-#: easy_abc.py:4473
+#: easy_abc.py:4480
 msgid "Look in"
 msgstr "Suche in"
 
-#: easy_abc.py:4484
+#: easy_abc.py:4491
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: easy_abc.py:4486
+#: easy_abc.py:4493
 msgid "Find All"
 msgstr "Finde alle"
 
-#: easy_abc.py:4509
+#: easy_abc.py:4516
 msgid "When selecting"
 msgstr "Bei Auswahl"
 
-#: easy_abc.py:4509
+#: easy_abc.py:4516
 msgid "Open file"
 msgstr "Öffne Datei"
 
-#: easy_abc.py:4509
+#: easy_abc.py:4516
 msgid "Copy tune to editor"
 msgstr "Kopiere Stück in Editor"
 
-#: easy_abc.py:4572
+#: easy_abc.py:4579
 msgid "Open"
 msgstr "Öffnen"
 
-#: easy_abc.py:4581
+#: easy_abc.py:4588
 msgid "Invalid path"
 msgstr "Unzulässiger Pfad"
 
-#: easy_abc.py:4581
+#: easy_abc.py:4588
 msgid "Please enter a valid path to start looking for ABC-files."
 msgstr "Bitte einen gültigen Pfad für die Suche nach ABC-Dateien eingeben."
 
-#: easy_abc.py:4605
+#: easy_abc.py:4612
 #, python-brace-format
 msgid "Found {0} results"
 msgstr "{0} Ergebnisse gefunden"
 
-#: easy_abc.py:4684
+#: easy_abc.py:4691
 #, python-brace-format
 msgid "Next {0} results"
 msgstr "Nächste {0} Ergebnisse"
 
-#: easy_abc.py:4919
+#: easy_abc.py:4925
 msgid "No."
 msgstr "Nr."
 
-#: easy_abc.py:4942 easy_abc.py:10223
+#: easy_abc.py:4948 easy_abc.py:10261
 msgid "ABC errors"
 msgstr "ABC-Fehler"
 
-#: easy_abc.py:4949 easy_abc.py:6005 easy_abc.py:6006 easy_abc.py:6007
-#: easy_abc.py:10224
+#: easy_abc.py:4955 easy_abc.py:6043 easy_abc.py:6044 easy_abc.py:6045
+#: easy_abc.py:10262
 msgid "ABC assist"
 msgstr "ABC-Assistent"
 
-#: easy_abc.py:4953 easy_abc.py:10221
+#: easy_abc.py:4959 easy_abc.py:10259
 msgid "Tune list"
 msgstr "Liste der Stücke"
 
-#: easy_abc.py:4954 easy_abc.py:10220
+#: easy_abc.py:4960 easy_abc.py:10258
 msgid "ABC code"
 msgstr "ABC-Code"
 
-#: easy_abc.py:4955 easy_abc.py:10222
+#: easy_abc.py:4961 easy_abc.py:10260
 msgid "Musical score"
 msgstr "Partitur"
 
-#: easy_abc.py:5055
+#: easy_abc.py:5062
 msgid "This is the status bar. Check it occasionally."
 msgstr "Dies ist die Statuszeile. Bitte prüfen Sie diese von Zeit zu Zeit."
 
-#: easy_abc.py:5056
+#: easy_abc.py:5063
 #, python-brace-format
 msgid "You are running {0} on {1}"
 msgstr "Sie benutzen {0} auf {1}"
 
-#: easy_abc.py:5057
+#: easy_abc.py:5064
 msgid "You can get the latest version on"
 msgstr "Die neueste Version gibt es auf"
 
-#: easy_abc.py:5087
+#: easy_abc.py:5094
 msgid ""
 "FluidSynth player failed to load, falling back to the default MIDI player"
 msgstr ""
 
-#: easy_abc.py:5398
+#: easy_abc.py:5405
 msgid "EasyABC - print preview"
 msgstr "EasyABC - Druckvorschau"
 
-#: easy_abc.py:5410
+#: easy_abc.py:5417
 msgid ""
 "There was a problem printing.\n"
 "Perhaps your current printer is not set correctly?"
@@ -2576,97 +2582,97 @@ msgstr ""
 "Es gab ein Problem beim Drucken.\n"
 "Vielleicht ist Ihr Drucker nicht richtig eingestellt?"
 
-#: easy_abc.py:5410
+#: easy_abc.py:5417
 msgid "Printing"
 msgstr "Drucke"
 
-#: easy_abc.py:5754
+#: easy_abc.py:5765
 #, python-format
 msgid "Unable to load %s: Unsupported format?"
 msgstr "Kann %s nicht laden: Nicht unterstütztes Format?"
 
-#: easy_abc.py:5974
+#: easy_abc.py:6012
 msgid "Beats per minute"
 msgstr "Schläge pro Minute (bpm)"
 
-#: easy_abc.py:6020
+#: easy_abc.py:6058
 msgid "Zoom"
 msgstr "Zoom"
 
-#: easy_abc.py:6027
+#: easy_abc.py:6065
 msgid "Page"
 msgstr "Seite"
 
-#: easy_abc.py:6035
+#: easy_abc.py:6073
 msgid "Play position"
 msgstr "Wiedergabeposition"
 
-#: easy_abc.py:6037
+#: easy_abc.py:6075
 msgid "Loop"
 msgstr "Schleife"
 
-#: easy_abc.py:6040
+#: easy_abc.py:6078
 msgid "Follow score"
 msgstr "Folge in der Partitur"
 
-#: easy_abc.py:6107
+#: easy_abc.py:6145
 msgid "MIDI recording error"
 msgstr ""
 
-#: easy_abc.py:6112 easy_abc.py:7635
+#: easy_abc.py:6150 easy_abc.py:7670
 msgid "&Do-re-mi mode"
 msgstr "&Do-re-mi Modus"
 
-#: easy_abc.py:6247
+#: easy_abc.py:6285
 msgid "incipits"
 msgstr "Einlegeblatt mit Notenanfängen"
 
-#: easy_abc.py:6274 easy_abc.py:7268
+#: easy_abc.py:6312 easy_abc.py:7309
 msgid "Error: there was some trouble saving the file."
 msgstr "Fehler: Es gab Probleme beim Speichern der Datei."
 
-#: easy_abc.py:6274 easy_abc.py:7268
+#: easy_abc.py:6312 easy_abc.py:7309
 msgid "File could not be saved properly"
 msgstr "Datei konnte nicht richtig gespeichert werden"
 
-#: easy_abc.py:6280
+#: easy_abc.py:6318
 msgid "Which field(s) do you want to sort the tunes by? (eg. T for title)"
 msgstr ""
 "Nach welchen Feldern möchten Sie die Stücke sortieren (z.B. T für Titel)"
 
-#: easy_abc.py:6280
+#: easy_abc.py:6318
 msgid "Sort tunes"
 msgstr "Stücke sortieren"
 
-#: easy_abc.py:6293
+#: easy_abc.py:6331
 msgid "Please specify the index of the first tune: "
 msgstr "Bitte geben Sie den Index des ersten Stückes an: "
 
-#: easy_abc.py:6293
+#: easy_abc.py:6331
 msgid "Renumber X: fields"
 msgstr "X: Kopfzeilen neu nummerieren"
 
-#: easy_abc.py:6323 easy_abc.py:7748
+#: easy_abc.py:6361 easy_abc.py:7783
 msgid "Find in Files"
 msgstr "Suche in Dateien"
 
-#: easy_abc.py:6365 easy_abc.py:6369 easy_abc.py:7293 easy_abc.py:7328
+#: easy_abc.py:6403 easy_abc.py:6407 easy_abc.py:7334 easy_abc.py:7363
 msgid "MIDI file"
 msgstr "MIDI-Datei"
 
-#: easy_abc.py:6387
+#: easy_abc.py:6425
 msgid "MP3 file"
 msgstr "MP3-Datei"
 
-#: easy_abc.py:6393
+#: easy_abc.py:6431
 msgid "AAC file"
 msgstr "AAC-Datei"
 
-#: easy_abc.py:6399
+#: easy_abc.py:6437
 msgid "Wave file"
 msgstr "Wave-Datei"
 
-#: easy_abc.py:6404
+#: easy_abc.py:6442
 msgid ""
 "Both the FluidSynth library and a valid SoundFont (see menu Settings -> ABC "
 "Settings -> File settings) are required for exporting to a wave file."
@@ -2675,22 +2681,22 @@ msgstr ""
 "SoundFont-Datei benötigt. Siehe Menü Einstellungen - ABC-Einstellungen - "
 "Datei-Einstellungen)"
 
-#: easy_abc.py:6405 easy_abc.py:6490
+#: easy_abc.py:6443 easy_abc.py:6528
 msgid "Unable to export"
 msgstr "Export nicht möglich"
 
-#: easy_abc.py:6428 easy_abc.py:6466 easy_abc.py:6476 easy_abc.py:6517
-#: easy_abc.py:6527
+#: easy_abc.py:6466 easy_abc.py:6504 easy_abc.py:6514 easy_abc.py:6555
+#: easy_abc.py:6565
 #, python-brace-format
 msgid "Failed to create {0}"
 msgstr "{0} konnte nicht erstellt werden"
 
-#: easy_abc.py:6489
+#: easy_abc.py:6527
 msgid "ffmpeg was not found here. Go to settings and indicate the path"
 msgstr ""
 "ffmpeg wurde hier nicht gefunden. Geben Sie den Pfad in den Einstellungen an."
 
-#: easy_abc.py:6575
+#: easy_abc.py:6613
 #, python-format
 msgid ""
 "EasyABC needs an external program called Ghostscript to generate PDFs. You "
@@ -2699,85 +2705,85 @@ msgid ""
 msgstr ""
 "EasyABC benötigt das Programm Ghostscript, um PDFs zu erzeugen. Es ist auf "
 "%(ghostscript_url)s erhältlich. Für MacOS auf %(macos_ghostscript_url)s oder "
-"mittels Homebrew"
+"mittels Homebrew."
 
-#: easy_abc.py:6583 easy_abc.py:6596 easy_abc.py:10281 easy_abc.py:10289
-#: easy_abc.py:10308
+#: easy_abc.py:6621 easy_abc.py:6634 easy_abc.py:10319 easy_abc.py:10327
+#: easy_abc.py:10346
 msgid "Warning"
 msgstr "Warnung"
 
-#: easy_abc.py:6615 easy_abc.py:6618
+#: easy_abc.py:6653 easy_abc.py:6656
 msgid "PDF file"
 msgstr "PDF-Datei"
 
-#: easy_abc.py:6621
+#: easy_abc.py:6659
 msgid "SVG file"
 msgstr "SVG-Datei"
 
-#: easy_abc.py:6648
+#: easy_abc.py:6686
 msgid "Compressed MusicXML"
 msgstr "Komprimiertes MusicXML"
 
-#: easy_abc.py:6663
+#: easy_abc.py:6701
 #, python-brace-format
 msgid "Error during conversion of X:{0} (\"{1}\"): {2}"
 msgstr "Fehler bei der Umsetzung von X:{0} (\"{1}\"): {2}"
 
-#: easy_abc.py:6674 easy_abc.py:6743 easy_abc.py:6746
+#: easy_abc.py:6712 easy_abc.py:6781 easy_abc.py:6784
 msgid "HTML file"
 msgstr "HTML-Datei"
 
-#: easy_abc.py:6677
+#: easy_abc.py:6715
 msgid "HTML file (interactive)"
 msgstr "HTML-Datei (interaktiv)"
 
-#: easy_abc.py:6758
+#: easy_abc.py:6796
 msgid "Export all tunes as ..."
 msgstr "Alle Stücke exportieren als ..."
 
-#: easy_abc.py:6758
+#: easy_abc.py:6796
 msgid "Epub file"
 msgstr "Epub-Datei"
 
-#: easy_abc.py:6827 easy_abc.py:7292 easy_abc.py:7327 easy_abc.py:7490
+#: easy_abc.py:6865 easy_abc.py:7333 easy_abc.py:7362 easy_abc.py:7525
 msgid "ABC file"
 msgstr "ABC-Datei"
 
-#: easy_abc.py:6849
+#: easy_abc.py:6887
 msgid "Export tune as ..."
 msgstr "Stück exportieren als ..."
 
-#: easy_abc.py:6861
+#: easy_abc.py:6899
 #, python-brace-format
 msgid "{0} was written"
 msgstr "{0} wurde geschrieben"
 
-#: easy_abc.py:6905
+#: easy_abc.py:6943
 msgid "Choose a directory..."
 msgstr "Wählen Sie ein Verzeichnis ..."
 
-#: easy_abc.py:6917
+#: easy_abc.py:6955
 #, python-brace-format
 msgid "{0} files to create"
 msgstr "{0} Dateien zu erstellen"
 
-#: easy_abc.py:6924
+#: easy_abc.py:6962
 msgid "Exporting"
 msgstr "Exportiere"
 
-#: easy_abc.py:6924
+#: easy_abc.py:6962
 msgid "Remaining time"
 msgstr "Verbleibende Zeit"
 
-#: easy_abc.py:6948
+#: easy_abc.py:6986
 msgid "Export completed"
 msgstr "Export abgeschlossen"
 
-#: easy_abc.py:6950
+#: easy_abc.py:6988
 msgid "Export failed"
 msgstr "Export fehlgeschlagen"
 
-#: easy_abc.py:7150
+#: easy_abc.py:7191
 msgid ""
 "Looping is not possible when using an external midi player. Empty the "
 "midiplayer path in Settings -> ABC Settings -> File Settings to regain the "
@@ -2789,47 +2795,36 @@ msgstr ""
 "wiederholte Wiedergabe bei Doppelklick auf die Wiedergabe-Schaltfläche zu "
 "ermöglichen"
 
-#: easy_abc.py:7150
+#: easy_abc.py:7191
 msgid "Looping unavailable"
 msgstr "Wiederholte Wiedergabe nicht verfügbar"
 
-#: easy_abc.py:7295 easy_abc.py:7330
+#: easy_abc.py:7336 easy_abc.py:7365
 msgid "Noteworthy Composer file"
 msgstr "Noteworthy Composer-Datei"
 
-#: easy_abc.py:7296 easy_abc.py:7331
+#: easy_abc.py:7337 easy_abc.py:7366
 msgid "Any file"
 msgstr "Alle Dateien"
 
-#: easy_abc.py:7298
+#: easy_abc.py:7339
 msgid "Open ABC file"
 msgstr "Öffne ABC-Datei"
 
-#: easy_abc.py:7317
-#, python-format
-msgid ""
-"Cannot open this file as text.\n"
-"\n"
-"%(file)s\n"
-"\n"
-"It may be a binary file or a non-text format. To convert a music file (MIDI, "
-"MusicXML, Noteworthy, ...), use File, Import."
-msgstr ""
-
-#: easy_abc.py:7321
+#: easy_abc.py:7354 easy_abc.py:10435
 #, fuzzy
 msgid "Cannot open file"
 msgstr "Öffne Datei"
 
-#: easy_abc.py:7326
+#: easy_abc.py:7361
 msgid "Any music file"
 msgstr "Alle Musikdateien"
 
-#: easy_abc.py:7333
+#: easy_abc.py:7368
 msgid "Import and add tune"
 msgstr "Stück importieren und hinzufügen"
 
-#: easy_abc.py:7356
+#: easy_abc.py:7391
 msgid ""
 "This ABC file seems to be encoded using UTF-8 but contains no indication of "
 "this fact. It is strongly recommended that an I:abc-charset field is added "
@@ -2841,11 +2836,11 @@ msgstr ""
 "Kopfzeile einzufügen, damit die Datei sicher geladen und gespeichert werden "
 "kann. Möchten Sie, dass EasyABC diese Zeile automatisch einfügt?"
 
-#: easy_abc.py:7358 easy_abc.py:7369
+#: easy_abc.py:7393 easy_abc.py:7404
 msgid "Add abc-charset field?"
 msgstr "Füge abc-charset hinzu?"
 
-#: easy_abc.py:7367
+#: easy_abc.py:7402
 msgid ""
 "This ABC file seems not to be encoded using UTF-8 but contains no indication "
 "of this fact. It is strongly recommended that an I:abc-charset field is "
@@ -2859,7 +2854,7 @@ msgstr ""
 "kann. EasyABC wird mit Zeichencodierung latin-1 weiterarbeiten. Möchten Sie, "
 "dass EasyABC diese Zeile automatisch einfügt?"
 
-#: easy_abc.py:7390
+#: easy_abc.py:7425
 msgid ""
 "Could not find file.\n"
 "It may have been moved or deleted. Choose File,Open to locate it."
@@ -2868,20 +2863,20 @@ msgstr ""
 "Sie könnte gelöscht oder verschoben worden sein. Wählen Sie Datei, Öffnen um "
 "sie zu suchen."
 
-#: easy_abc.py:7390
+#: easy_abc.py:7425
 msgid "File not found"
 msgstr "Datei nicht gefunden"
 
-#: easy_abc.py:7442
+#: easy_abc.py:7477
 #, python-format
 msgid "Do you want to save your changes to %s?"
 msgstr "Möchten Sie Ihre Änderungen in %s speichern?"
 
-#: easy_abc.py:7443
+#: easy_abc.py:7478
 msgid "Save changes?"
 msgstr "Änderungen speichern?"
 
-#: easy_abc.py:7469
+#: easy_abc.py:7504
 #, python-format
 msgid ""
 "This document contains characters (eg. %(ABC)s) that cannot be represented "
@@ -2895,190 +2890,190 @@ msgstr ""
 "dazu führen, dass beim Speichern einige dieser Zeichen durch ein '?' ersetzt "
 "werden."
 
-#: easy_abc.py:7473
+#: easy_abc.py:7508
 msgid "Switch to UTF-8 encoding?"
 msgstr "Umschalten auf Zeichencodierung UTF-8?"
 
-#: easy_abc.py:7495
+#: easy_abc.py:7530
 #, python-format
 msgid "Save ABC file %s"
 msgstr "ABC-Datei %s speichern"
 
-#: easy_abc.py:7503
+#: easy_abc.py:7538
 msgid "The file already exists. Do you want to overwrite the existing file?"
 msgstr "Die Datei existiert bereits. Möchten Sie diese überschreiben?"
 
-#: easy_abc.py:7504
+#: easy_abc.py:7539
 msgid "Overwrite existing file?"
 msgstr "Existierende Datei überschreiben?"
 
-#: easy_abc.py:7527
+#: easy_abc.py:7562
 msgid "abc2abc error/warnings: "
 msgstr "abc2abc Fehler/Warnungen: "
 
-#: easy_abc.py:7528
+#: easy_abc.py:7563
 msgid "Abc2abc error message"
 msgstr "Fehlermeldung von abc2abc"
 
-#: easy_abc.py:7592
+#: easy_abc.py:7627
 msgid "Move up"
 msgstr "Nach oben verschieben"
 
-#: easy_abc.py:7593
+#: easy_abc.py:7628
 msgid "Move down"
 msgstr "Nach unten verschieben"
 
-#: easy_abc.py:7595
+#: easy_abc.py:7630
 msgid "Copy"
 msgstr "Kopieren"
 
-#: easy_abc.py:7596
+#: easy_abc.py:7631
 msgid "Export to &MIDI..."
 msgstr "Export als MI&DI..."
 
-#: easy_abc.py:7597
+#: easy_abc.py:7632
 msgid "Export to &PDF..."
 msgstr "Export als &PDF..."
 
-#: easy_abc.py:7598
+#: easy_abc.py:7633
 msgid "Export to &one PDF..."
 msgstr "Export als &ein PDF ..."
 
-#: easy_abc.py:7599
+#: easy_abc.py:7634
 msgid "Export to &SVG..."
 msgstr "Export als &SVG..."
 
-#: easy_abc.py:7600
+#: easy_abc.py:7635
 msgid "Export to &HTML..."
 msgstr "Export als &HTML..."
 
-#: easy_abc.py:7601
+#: easy_abc.py:7636
 msgid "Export to HTML (&interactive)..."
 msgstr "Export als &interaktives HTML..."
 
-#: easy_abc.py:7602
+#: easy_abc.py:7637
 msgid "Export to Music&XML..."
 msgstr "Export als Music&XML..."
 
-#: easy_abc.py:7603
+#: easy_abc.py:7638
 msgid "Export to &ABC..."
 msgstr "Export als &ABC..."
 
-#: easy_abc.py:7604
+#: easy_abc.py:7639
 msgid "Export to &Wave..."
 msgstr "Export als &Wave.."
 
-#: easy_abc.py:7605
+#: easy_abc.py:7640
 msgid "Export to &MP3..."
 msgstr "Export als MP&3..."
 
-#: easy_abc.py:7606
+#: easy_abc.py:7641
 msgid "Export to &AAC..."
 msgstr "Export als AA&C..."
 
-#: easy_abc.py:7632
+#: easy_abc.py:7667
 msgid "&Active"
 msgstr "&Aktiv"
 
-#: easy_abc.py:7634
+#: easy_abc.py:7669
 msgid "Automatic uppercase/lowercase"
 msgstr "Automatische Groß/Kleinschreibung"
 
-#: easy_abc.py:7636
+#: easy_abc.py:7671
 msgid "Add note &durations"
 msgstr "Noten&werte hinzufügen"
 
-#: easy_abc.py:7639
+#: easy_abc.py:7674
 msgid "Disabled"
 msgstr "Ausgeschaltet"
 
-#: easy_abc.py:7640
+#: easy_abc.py:7675
 msgid "Using spacebar"
 msgstr "Mit Leertaste"
 
-#: easy_abc.py:7641
+#: easy_abc.py:7676
 msgid "Automatic"
 msgstr "Automatisch"
 
-#: easy_abc.py:7642
+#: easy_abc.py:7677
 msgid "Add &bar"
 msgstr "&Taktstrich hinzufügen"
 
-#: easy_abc.py:7644
+#: easy_abc.py:7679
 msgid "Add &matching right symbol: ), ], } and \""
 msgstr "&Passendes rechtes Symbol: ), ], } und \" hinzufügen"
 
-#: easy_abc.py:7661
+#: easy_abc.py:7696
 #, python-format
 msgid "Down %d semitones"
 msgstr "%d Halbtöne tiefer"
 
-#: easy_abc.py:7665
+#: easy_abc.py:7700
 #, python-format
 msgid "Up %d semitones"
 msgstr "%d Halbtöne höher"
 
-#: easy_abc.py:7668
+#: easy_abc.py:7703
 msgid "&Refresh music"
 msgstr "&Noten neu darstellen"
 
-#: easy_abc.py:7669
+#: easy_abc.py:7704
 msgid "&Automatically refresh music as I type"
 msgstr "Noten &automatisch beim Eingeben aktualisieren"
 
-#: easy_abc.py:7671
+#: easy_abc.py:7706
 msgid "&Use reduced margins when displaying tunes on screen"
 msgstr "&Kleinere Ränder bei der Anzeige des Stücks am Bildschirm verwenden"
 
-#: easy_abc.py:7672
+#: easy_abc.py:7707
 msgid "&Change editor font..."
 msgstr "&Schriftart für Editor ändern..."
 
-#: easy_abc.py:7673
+#: easy_abc.py:7708
 msgid "&Use default editor font"
 msgstr "Standar&dschriftart für Editor verwenden"
 
-#: easy_abc.py:7675
+#: easy_abc.py:7710
 msgid "&Reset window layout to default"
 msgstr "Standard-&Fensteranordnung wiederherstellen"
 
-#: easy_abc.py:7677
+#: easy_abc.py:7712
 msgid "&Full screen"
 msgstr "&Vollbild"
 
-#: easy_abc.py:7684
+#: easy_abc.py:7719
 msgid "&File"
 msgstr "&Datei"
 
-#: easy_abc.py:7685
+#: easy_abc.py:7720
 msgid "&New"
 msgstr "&Neu"
 
-#: easy_abc.py:7685
+#: easy_abc.py:7720
 msgid "Create a new file"
 msgstr "Neue Datei erstellen"
 
-#: easy_abc.py:7686
+#: easy_abc.py:7721
 msgid "&Open..."
 msgstr "Ö&ffnen..."
 
-#: easy_abc.py:7686
+#: easy_abc.py:7721
 msgid "Open an existing file"
 msgstr "Vorhandene Datei öffnen"
 
-#: easy_abc.py:7687
+#: easy_abc.py:7722
 msgid "&Close"
 msgstr "&Schließen"
 
-#: easy_abc.py:7687
+#: easy_abc.py:7722
 msgid "Close the current file"
 msgstr "Schließt die aktuelle Datei"
 
-#: easy_abc.py:7689
+#: easy_abc.py:7724
 msgid "&Import and add..."
 msgstr "&Importieren und hinzufügen..."
 
-#: easy_abc.py:7689
+#: easy_abc.py:7724
 msgid ""
 "Import a song in ABC, MIDI or MusicXML format and add it to the current "
 "document."
@@ -3086,403 +3081,403 @@ msgstr ""
 "Ein Stück im ABC-, MIDI- oder MusicXML-Format importieren und zur aktuellen "
 "Datei hinzufügen."
 
-#: easy_abc.py:7691
+#: easy_abc.py:7726
 msgid "&Export selected"
 msgstr "Auswahl &exportieren"
 
-#: easy_abc.py:7692
+#: easy_abc.py:7727
 msgid "as &PDF..."
 msgstr "als &PDF..."
 
-#: easy_abc.py:7693
+#: easy_abc.py:7728
 msgid "as one &PDF..."
 msgstr "als &ein PDF..."
 
-#: easy_abc.py:7694 easy_abc.py:7706
+#: easy_abc.py:7729 easy_abc.py:7741
 msgid "as &MIDI..."
 msgstr "als &MIDI..."
 
-#: easy_abc.py:7695
+#: easy_abc.py:7730
 msgid "as &SVG..."
 msgstr "als &SVG..."
 
-#: easy_abc.py:7696 easy_abc.py:7707
+#: easy_abc.py:7731 easy_abc.py:7742
 msgid "as &HTML..."
 msgstr "als &HTML..."
 
-#: easy_abc.py:7697 easy_abc.py:7708
+#: easy_abc.py:7732 easy_abc.py:7743
 msgid "as HTML (&interactive)..."
 msgstr "als &interaktives HTML..."
 
-#: easy_abc.py:7698 easy_abc.py:7710
+#: easy_abc.py:7733 easy_abc.py:7745
 msgid "as Music&XML..."
 msgstr "als Music&XML..."
 
-#: easy_abc.py:7699
+#: easy_abc.py:7734
 msgid "as A&BC..."
 msgstr "als &ABC..."
 
-#: easy_abc.py:7700
+#: easy_abc.py:7735
 msgid "as &Wave..."
 msgstr "als &Wave..."
 
-#: easy_abc.py:7701
+#: easy_abc.py:7736
 msgid "as &MP3..."
 msgstr "als MP&3..."
 
-#: easy_abc.py:7702
+#: easy_abc.py:7737
 msgid "as &AAC..."
 msgstr "als AA&C..."
 
-#: easy_abc.py:7703
+#: easy_abc.py:7738
 msgid "Export &all"
 msgstr "&Alles exportieren"
 
-#: easy_abc.py:7704
+#: easy_abc.py:7739
 msgid "as a &PDF Book..."
 msgstr "als &PDF Buch..."
 
-#: easy_abc.py:7705
+#: easy_abc.py:7740
 msgid "as PDF &Files..."
 msgstr "als PDF &Dateien..."
 
-#: easy_abc.py:7712
+#: easy_abc.py:7747
 msgid "&Save"
 msgstr "&Speichern"
 
-#: easy_abc.py:7712
+#: easy_abc.py:7747
 msgid "Save the active file"
 msgstr "Die aktuelle Datei speichen"
 
-#: easy_abc.py:7713
+#: easy_abc.py:7748
 msgid "Save &As..."
 msgstr "Speichern &als..."
 
-#: easy_abc.py:7713
+#: easy_abc.py:7748
 msgid "Save the active file with a new filename"
 msgstr "Die aktuelle Datei unter neuem Dateinamen speichern"
 
-#: easy_abc.py:7715
+#: easy_abc.py:7750
 msgid "&Print..."
 msgstr "&Drucken..."
 
-#: easy_abc.py:7715
+#: easy_abc.py:7750
 msgid "Print the selected tune"
 msgstr "Das ausgewählte Stück drucken"
 
-#: easy_abc.py:7716
+#: easy_abc.py:7751
 msgid "&Print preview"
 msgstr "&Druckvorschau"
 
-#: easy_abc.py:7717
+#: easy_abc.py:7752
 msgid "P&age Setup..."
 msgstr "&Seite einrichten..."
 
-#: easy_abc.py:7717
+#: easy_abc.py:7752
 msgid "Change the printer and printing options"
 msgstr "Drucker und Druckeinstellungen ändern"
 
-#: easy_abc.py:7719
+#: easy_abc.py:7754
 msgid "&Recent files"
 msgstr "&Zuletzt verwendete Dateien"
 
-#: easy_abc.py:7721
+#: easy_abc.py:7756
 msgid "&Quit"
 msgstr "&Beenden"
 
-#: easy_abc.py:7721
+#: easy_abc.py:7756
 msgid "Exit the application (prompt to save files)"
 msgstr "EasyABC beenden (mit Aufforderung zum Speichern)"
 
-#: easy_abc.py:7722
+#: easy_abc.py:7757
 msgid "&Edit"
 msgstr "&Bearbeiten"
 
-#: easy_abc.py:7723
+#: easy_abc.py:7758
 msgid "&Undo"
 msgstr "&Rückgängig"
 
-#: easy_abc.py:7723
+#: easy_abc.py:7758
 msgid "Undo the last action"
 msgstr "Letzte Aktion zurücknehmen"
 
-#: easy_abc.py:7724
+#: easy_abc.py:7759
 msgid "&Redo"
 msgstr "&Wiederherstellen"
 
-#: easy_abc.py:7724
+#: easy_abc.py:7759
 msgid "Redo the last action"
 msgstr "Letzte Aktion wiederholen"
 
-#: easy_abc.py:7726
+#: easy_abc.py:7761
 msgid "&Cut"
 msgstr "&Ausschneiden"
 
-#: easy_abc.py:7726
+#: easy_abc.py:7761
 msgid "Cut the selection and put it on the clipboard"
 msgstr "Aktuelle Auswahl ausschneiden und in die Zwischenablage legen"
 
-#: easy_abc.py:7727
+#: easy_abc.py:7762
 msgid "&Copy"
 msgstr "&Kopieren"
 
-#: easy_abc.py:7727
+#: easy_abc.py:7762
 msgid "Copy the selection and put it on the clipboard"
 msgstr "Aktuelle Auswahl kopieren und in die Zwischenablage legen"
 
-#: easy_abc.py:7728
+#: easy_abc.py:7763
 msgid "&Paste"
 msgstr "&Einfügen"
 
-#: easy_abc.py:7728
+#: easy_abc.py:7763
 msgid "Paste clipboard contents"
 msgstr "Inhalt der Zwischenablage einfügen"
 
-#: easy_abc.py:7729
+#: easy_abc.py:7764
 msgid "&Delete"
 msgstr "&Löschen"
 
-#: easy_abc.py:7729
+#: easy_abc.py:7764
 msgid "Delete the selection"
 msgstr "Auswahl löschen"
 
-#: easy_abc.py:7731
+#: easy_abc.py:7766
 msgid "&Insert musical symbol"
 msgstr "&Musikalisches Symbol einfügen"
 
-#: easy_abc.py:7732
+#: easy_abc.py:7767
 msgid "Note ornaments"
 msgstr "Notenornamente"
 
-#: easy_abc.py:7733
+#: easy_abc.py:7768
 msgid "Directions"
 msgstr "Anweisungen"
 
-#: easy_abc.py:7735
+#: easy_abc.py:7770
 msgid "Insert pipe &embellishment"
 msgstr ""
 
-#: easy_abc.py:7737
+#: easy_abc.py:7772
 #, fuzzy
 msgid "depends on the next note"
 msgstr "geht zum nächsten Takt"
 
-#: easy_abc.py:7741
+#: easy_abc.py:7776
 msgid "&Transpose"
 msgstr "&Transponieren"
 
-#: easy_abc.py:7742
+#: easy_abc.py:7777
 msgid "&Change note length"
 msgstr "&Notenlänge ändern"
 
-#: easy_abc.py:7743
+#: easy_abc.py:7778
 msgid "Double note lengths"
 msgstr "Notenwerte verdoppeln"
 
-#: easy_abc.py:7744
+#: easy_abc.py:7779
 msgid "Halve note lengths"
 msgstr "Notenwerte halbieren"
 
-#: easy_abc.py:7745
+#: easy_abc.py:7780
 msgid "A&lign bars"
 msgstr "&Taktstriche ausrichten"
 
-#: easy_abc.py:7747
+#: easy_abc.py:7782
 msgid "&Find..."
 msgstr "&Suchen..."
 
-#: easy_abc.py:7749
+#: easy_abc.py:7784
 msgid "Find &Next"
 msgstr "&Nächstes suchen"
 
-#: easy_abc.py:7750
+#: easy_abc.py:7785
 msgid "&Replace..."
 msgstr "&Ersetzen..."
 
-#: easy_abc.py:7752
+#: easy_abc.py:7787
 msgid "&Select all"
 msgstr "&Alles auswählen"
 
-#: easy_abc.py:7753
+#: easy_abc.py:7788
 msgid "&Settings"
 msgstr "&Einstellungen"
 
-#: easy_abc.py:7754
+#: easy_abc.py:7789
 msgid "&ABC settings"
 msgstr "&ABC-Einstellungen"
 
-#: easy_abc.py:7755
+#: easy_abc.py:7790
 msgid "&MIDI device settings"
 msgstr "MIDI-Geräteeinstellungen"
 
-#: easy_abc.py:7756
+#: easy_abc.py:7791
 msgid "ABC &typing assistance"
 msgstr "ABC &Eingabeassistent"
 
-#: easy_abc.py:7758
+#: easy_abc.py:7793
 msgid "&Clear cache"
 msgstr "&Zwischenspeicher löschen"
 
-#: easy_abc.py:7759
+#: easy_abc.py:7794
 msgid "Cold &restart"
 msgstr "&Kalter Neustart"
 
-#: easy_abc.py:7760
+#: easy_abc.py:7795
 msgid "&Tools"
 msgstr "&Werkzeuge"
 
-#: easy_abc.py:7761
+#: easy_abc.py:7796
 msgid "Generate &incipits file..."
 msgstr "Erzeuge die &incipits Datei (Notenanfänge)..."
 
-#: easy_abc.py:7762
+#: easy_abc.py:7797
 msgid "&View incipits..."
 msgstr "Incipits Datei (Notenanfänge) an&zeigen..."
 
-#: easy_abc.py:7764
+#: easy_abc.py:7799
 msgid "&Renumber X: fields..."
 msgstr "X: Felder neu &nummerieren..."
 
-#: easy_abc.py:7765
+#: easy_abc.py:7800
 msgid "&Sort tunes..."
 msgstr "&Stücke sortieren..."
 
-#: easy_abc.py:7766
+#: easy_abc.py:7801
 msgid "&View"
 msgstr "&Ansicht"
 
-#: easy_abc.py:7767
+#: easy_abc.py:7802
 msgid "&Internals"
 msgstr "&Internes"
 
-#: easy_abc.py:7768 easy_abc.py:10441
+#: easy_abc.py:7803 easy_abc.py:10493
 msgid "Messages"
 msgstr "Meldungen"
 
-#: easy_abc.py:7768
+#: easy_abc.py:7803
 msgid "Show warnings and errors"
 msgstr "Zeige Warnungen und Fehler"
 
 # Don’t really know what it means. Does it specife the processed tune which was used as Input?
-#: easy_abc.py:7769
+#: easy_abc.py:7804
 msgid "Input processed tune"
 msgstr "Verarbeitete ABC-Noteneingabe"
 
-#: easy_abc.py:7770
+#: easy_abc.py:7805
 msgid "List of Tunes"
 msgstr "Liste der Stücke"
 
-#: easy_abc.py:7771
+#: easy_abc.py:7806
 msgid "Output MIDI file"
 msgstr "Generierte MIDI-Datei"
 
-#: easy_abc.py:7772
+#: easy_abc.py:7807
 msgid "Show settings status"
 msgstr "Zeige den den Status der Einstellungen"
 
-#: easy_abc.py:7773
+#: easy_abc.py:7808
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: easy_abc.py:7774
+#: easy_abc.py:7809
 msgid "EasyABC Documentation"
 msgstr "EasyABC-Dokumentation"
 
-#: easy_abc.py:7774
+#: easy_abc.py:7809
 msgid "Open EasyABC offline documentation"
 msgstr "Öffne die Offline-Dokumentation  für EasyABC"
 
-#: easy_abc.py:7775
+#: easy_abc.py:7810
 msgid "&Show fields and commands reference"
 msgstr "&Feld- und Befehlsreferenz anzeigen"
 
-#: easy_abc.py:7777
+#: easy_abc.py:7812
 msgid "&EasyABC Help"
 msgstr "&EasyABC-Hilfe"
 
-#: easy_abc.py:7777
+#: easy_abc.py:7812
 msgid "Link to EasyABC Website"
 msgstr "Link zur EasyABC Website"
 
-#: easy_abc.py:7778
+#: easy_abc.py:7813
 msgid "&ABC Standard Version 2.1"
 msgstr "&ABC-Standard Version 2.1"
 
-#: easy_abc.py:7778
+#: easy_abc.py:7813
 msgid "Link to the ABC Standard version 2.1"
 msgstr "Link zum ABC-Standard Version 2.1"
 
-#: easy_abc.py:7779
+#: easy_abc.py:7814
 msgid "&Learn ABC"
 msgstr "&Lerne ABC"
 
-#: easy_abc.py:7779
+#: easy_abc.py:7814
 msgid "Link to the ABC notation website"
 msgstr "Link zur ABC-Notation Website"
 
-#: easy_abc.py:7780
+#: easy_abc.py:7815
 msgid "&Abcm2ps help"
 msgstr "&Abcm2ps Hilfe"
 
-#: easy_abc.py:7780
+#: easy_abc.py:7815
 msgid "Link to the Abcm2ps website"
 msgstr "Link zur Abcm2ps Website"
 
-#: easy_abc.py:7781
+#: easy_abc.py:7816
 msgid "&Abc2midi help"
 msgstr "&Abc2midi HIlfe"
 
-#: easy_abc.py:7781
+#: easy_abc.py:7816
 msgid "Link to the Abc2midi website"
 msgstr "Link zur Abc2midi Website"
 
-#: easy_abc.py:7782
+#: easy_abc.py:7817
 msgid "ABC &Quick Reference Card"
 msgstr "ABC &Quick Referenz Karte"
 
-#: easy_abc.py:7782
+#: easy_abc.py:7817
 msgid "Link to a PDF with the most common ABC commands"
 msgstr "Link zu einem PDF mit den gebräuchlichsten ABC Befehlen"
 
-#: easy_abc.py:7784
+#: easy_abc.py:7819
 msgid "&Check for update..."
 msgstr "&Prüfe, ob ein Update verfügbar ist..."
 
-#: easy_abc.py:7784
+#: easy_abc.py:7819
 msgid "Link to EasyABC download page"
 msgstr "Link zur EasyABC Downloadseite"
 
-#: easy_abc.py:7786
+#: easy_abc.py:7821
 msgid "Show the welcome page of EasyABC"
 msgstr "Zeige die Willkommensseite von EasyABC"
 
-#: easy_abc.py:7863
+#: easy_abc.py:7898
 msgid "You need to create the midi file by playing the tune"
 msgstr "Sie müssen die MIDI-Datei durch Wiedergabe des Stückes erzeugen"
 
-#: easy_abc.py:7927 easy_abc.py:8004 easy_abc.py:8030
+#: easy_abc.py:7962 easy_abc.py:8039 easy_abc.py:8065
 msgid "Find"
 msgstr "Suchen"
 
-#: easy_abc.py:7932
+#: easy_abc.py:7967
 msgid "Find & Replace"
 msgstr "Suchen & Ersetzen"
 
-#: easy_abc.py:7979
+#: easy_abc.py:8014
 #, python-format
 msgid "%d occurrences successfully replaced."
 msgstr "%d Stellen erfolgreich ersetzt."
 
-#: easy_abc.py:7981 easy_abc.py:8004 easy_abc.py:8030
+#: easy_abc.py:8016 easy_abc.py:8039 easy_abc.py:8065
 #, python-format
 msgid "Cannot find \"%s\""
 msgstr "Kann \"%s\" nicht finden"
 
-#: easy_abc.py:7982
+#: easy_abc.py:8017
 msgid "Replace All"
 msgstr "Alle ersetzen"
 
-#: easy_abc.py:8087
+#: easy_abc.py:8122
 #, python-format
 msgid ""
 "This will remove %(count)s temporary files stored in the directory %(dir)s "
@@ -3491,11 +3486,11 @@ msgstr ""
 "Dies wird  %(count)s temporäre Dateien aus dem Verzeichnis %(dir)s löschen, "
 "die in Summe %(size).2f MB Speicherplatz belegen. Fortfahren?"
 
-#: easy_abc.py:8088
+#: easy_abc.py:8123
 msgid "Clear cache?"
 msgstr "Cache (Zwischenspeicher) löschen?"
 
-#: easy_abc.py:8102
+#: easy_abc.py:8137
 #, python-format
 msgid ""
 "This will close EasyABC and put it in a state so that it starts with default "
@@ -3506,46 +3501,38 @@ msgstr ""
 "Standardeinstellungen startet.\n"
 "Das bedeutet, dass die Datei %(filename)s gelöscht wird."
 
-#: easy_abc.py:8135
+#: easy_abc.py:8170
 msgid "Select a font for the ABC editor"
 msgstr "Schriftart für den ABC-Editor wählen"
 
-#: easy_abc.py:8143
+#: easy_abc.py:8178
 msgid "ABC fields and commands reference"
 msgstr "ABC Feld- und Befehlsreferenz"
 
-#: easy_abc.py:9968
-msgid "nwc2xml error"
-msgstr "nwc2xml Fehler"
-
-#: easy_abc.py:9991
-msgid "MIDI import error"
-msgstr ""
-
-#: easy_abc.py:10037
+#: easy_abc.py:10073
 msgid "MIDI conversion needs at least a file name or notes."
 msgstr ""
 
-#: easy_abc.py:10050
+#: easy_abc.py:10086
 #, python-format
 msgid "Invalid MIDI file (missing MThd header): %(path)s."
 msgstr ""
 
-#: easy_abc.py:10093
+#: easy_abc.py:10129
 #, python-format
 msgid "Internal MIDI conversion failed: %s"
 msgstr ""
 
-#: easy_abc.py:10101
+#: easy_abc.py:10137
 msgid "Name of tune"
 msgstr "Name des Stückes"
 
-#: easy_abc.py:10135
+#: easy_abc.py:10171
 #, python-format
 msgid "Failed to generate ABC from MIDI: %s"
 msgstr ""
 
-#: easy_abc.py:10267
+#: easy_abc.py:10305
 msgid ""
 "abcm2ps was not found here. You need it to view the music. Go to settings "
 "and indicate the path."
@@ -3553,7 +3540,7 @@ msgstr ""
 "abcm2ps wurde hier nicht gefunden. Sie benötigen es um die Noten "
 "darzustellen. Geben Sie in den Einstellungen den korrekten Pfad an."
 
-#: easy_abc.py:10268
+#: easy_abc.py:10306
 msgid ""
 "abc2midi was not found here. You need it to play the music. Go to settings "
 "and indicate the path."
@@ -3561,16 +3548,16 @@ msgstr ""
 "abc2midi wurde hier nicht gefunden. Sie benötigen es um die Noten "
 "wiederzugeben. Geben Sie in den Einstellungen den korrekten Pfad an."
 
-#: easy_abc.py:10269
+#: easy_abc.py:10307
 #, fuzzy
 msgid ""
-"midi2abc was not found here. You need it for score following during "
-"playback. Go to settings and indicate the path."
+"midi2abc was not found here. You need it for score following during playback "
+"and to import MIDI file. Go to settings and indicate the path."
 msgstr ""
 "midi2abc wurde hier nicht gefunden. Sie benötigen es um die Musik "
 "wiederzugeben. Geben Sie in den Einstellungen den korrekten Pfad an."
 
-#: easy_abc.py:10270
+#: easy_abc.py:10308
 msgid ""
 "abc2abc was not found here. You need it to transpose the music. Go to "
 "settings and indicate the path."
@@ -3578,23 +3565,27 @@ msgstr ""
 "abc2abc wurde hier nicht gefunden. Sie benötigen es um die Noten zu "
 "transponieren. Geben Sie in den Einstellungen den korrekten Pfad an."
 
-#: easy_abc.py:10289
+#: easy_abc.py:10327
 msgid ""
 "The midiplayer was not found. You will not be able to play the MIDI file."
 msgstr ""
 "Der MIDI-Player wurde nicht gefunden. Sie können die MIDI-Datei nicht "
 "wiedergeben."
 
-#: easy_abc.py:10307
+#: easy_abc.py:10345
 #, python-format
 msgid "The executable %s could not be found"
 msgstr "Das Programm %s konnte nicht gefunden werden"
 
-#: easy_abc.py:10418
+#: easy_abc.py:10449
+msgid "Import error"
+msgstr ""
+
+#: easy_abc.py:10470
 msgid "List of tunes"
 msgstr "Liste der Stücke"
 
-#: easy_abc.py:10469
+#: easy_abc.py:10521
 msgid "Processed Abc Tune"
 msgstr "Verarbeitetes ABC-Stück"
 
@@ -4233,6 +4224,451 @@ msgstr ""
 "Zeilenumbrüche in der Ausgabe. Diese können aber durch einen rückwärtigen "
 "Schrägstrich \"\\\" unterdrückt werden."
 
+#~ msgid "bars per line"
+#~ msgstr "Takte pro Zeile"
+
+#~ msgid "midiplayer:"
+#~ msgstr "midiplayer:"
+
+#~ msgid "nwc2xml error"
+#~ msgstr "nwc2xml Fehler"
+
+#, fuzzy
+#~ msgid "March"
+#~ msgstr "Suche"
+
+#, fuzzy
+#~ msgid "Saturday"
+#~ msgstr "Aufgelöst"
+
+#, fuzzy
+#~ msgid "Tue"
+#~ msgstr "Akzidentielle Teilungen"
+
+#, fuzzy
+#~ msgid "Set background to grey"
+#~ msgstr "Wählbarer Hintergrund:"
+
+#, fuzzy
+#~ msgid "Image Browser"
+#~ msgstr "Durchsuchen"
+
+#, fuzzy
+#~ msgid "Browse for a &folder..."
+#~ msgstr "Ordner auswählen"
+
+#, fuzzy
+#~ msgid "Browse for a folder..."
+#~ msgstr "Ordner auswählen"
+
+#, fuzzy
+#~ msgid "Application"
+#~ msgstr "Artikulation"
+
+#, fuzzy
+#~ msgid "Save As"
+#~ msgstr "Speichern &als..."
+
+#, fuzzy
+#~ msgid "File Error"
+#~ msgstr "Datei URI"
+
+#, fuzzy, python-format
+#~ msgid "Save changes to '%s'?"
+#~ msgstr "Änderungen speichern?"
+
+#, fuzzy
+#~ msgid "Unable to display print preview."
+#~ msgstr "EasyABC - Druckvorschau"
+
+#, fuzzy
+#~ msgid "Print Preview"
+#~ msgstr "&Druckvorschau"
+
+#~ msgid "&Undo\tCtrl+Z"
+#~ msgstr "&Rückgängig\tCtrl+Z"
+
+#~ msgid "&Redo\tCtrl+Y"
+#~ msgstr "&Wiederholen\tCtrl+Y"
+
+#, fuzzy, python-format
+#~ msgid "Untitled %d"
+#~ msgstr "Unbenannt"
+
+#, fuzzy
+#~ msgid "Select a File"
+#~ msgstr "&Alles auswählen"
+
+#, fuzzy
+#~ msgid "Documents"
+#~ msgstr "Kommentar"
+
+#, fuzzy
+#~ msgid "Views"
+#~ msgstr "&Ansicht"
+
+#, fuzzy
+#~ msgid "Ctrl+Z"
+#~ msgstr "&Rückgängig\tCtrl+Z"
+
+#, fuzzy
+#~ msgid "Ctrl+Y"
+#~ msgstr "&Wiederholen\tCtrl+Y"
+
+#, fuzzy
+#~ msgid "&Undo "
+#~ msgstr "&Rückgängig"
+
+#, fuzzy
+#~ msgid "&Redo "
+#~ msgstr "&Wiederherstellen"
+
+#, fuzzy
+#~ msgid "Basic Colours:"
+#~ msgstr "Farben"
+
+#, fuzzy
+#~ msgid "Custom Colours:"
+#~ msgstr "Wählbarer Hintergrund:"
+
+#, fuzzy
+#~ msgid "&New...\tCtrl+N"
+#~ msgstr "&Neu\tCtrl+N"
+
+#, fuzzy
+#~ msgid "Creates a new document"
+#~ msgstr "Neue Datei erstellen"
+
+#, fuzzy
+#~ msgid "&Open...\tCtrl+O"
+#~ msgstr "Ö&ffnen..."
+
+#, fuzzy
+#~ msgid "Opens an existing document"
+#~ msgstr "Vorhandene Datei öffnen"
+
+#, fuzzy
+#~ msgid "Closes the active document"
+#~ msgstr "Schließt die aktuelle Datei"
+
+#, fuzzy
+#~ msgid "Close A&ll"
+#~ msgstr "&Schließen"
+
+#~ msgid "&Save\tCtrl+S"
+#~ msgstr "&Speichern\tCtrl+S"
+
+#, fuzzy
+#~ msgid "Saves the active document"
+#~ msgstr "Die aktuelle Datei speichen"
+
+#, fuzzy
+#~ msgid "Saves the active document with a new name"
+#~ msgstr "Die aktuelle Datei unter neuem Dateinamen speichern"
+
+#, fuzzy
+#~ msgid "Save All\tCtrl+Shift+A"
+#~ msgstr "&Speichern\tCtrl+S"
+
+#, fuzzy
+#~ msgid "Saves the all active documents"
+#~ msgstr "Die aktuelle Datei speichen"
+
+#, fuzzy
+#~ msgid "&Print\tCtrl+P"
+#~ msgstr "&Beenden\tCtrl+Q"
+
+#, fuzzy
+#~ msgid "Prints the active document"
+#~ msgstr "Das ausgewählte Stück drucken"
+
+#, fuzzy
+#~ msgid "Print Pre&view"
+#~ msgstr "&Druckvorschau"
+
+#, fuzzy
+#~ msgid "Page Set&up"
+#~ msgstr "&Seite einrichten..."
+
+#, fuzzy
+#~ msgid "Changes page layout settings"
+#~ msgstr "Keine Seiteneinstellungen"
+
+#, fuzzy
+#~ msgid "Reverses the last action"
+#~ msgstr "Letzte Aktion wiederholen"
+
+#, fuzzy
+#~ msgid "Reverses the last undo"
+#~ msgstr "Letzte Aktion wiederholen"
+
+#, fuzzy
+#~ msgid "Cu&t\tCtrl+X"
+#~ msgstr "&Ausschneiden\tCtrl+X"
+
+#, fuzzy
+#~ msgid "Cuts the selection and puts it on the Clipboard"
+#~ msgstr "Aktuelle Auswahl ausschneiden und in die Zwischenablage legen"
+
+#~ msgid "&Copy\tCtrl+C"
+#~ msgstr "&Kopieren\tCtrl+C"
+
+#, fuzzy
+#~ msgid "Copies the selection and puts it on the Clipboard"
+#~ msgstr "Aktuelle Auswahl kopieren und in die Zwischenablage legen"
+
+#, fuzzy
+#~ msgid "&Paste\tCtrl+V"
+#~ msgstr "&Speichern\tCtrl+S"
+
+#, fuzzy
+#~ msgid "Inserts Clipboard contents"
+#~ msgstr "Inhalt der Zwischenablage einfügen"
+
+#, fuzzy
+#~ msgid "Erases the selection"
+#~ msgstr "Auswahl löschen"
+
+#, fuzzy
+#~ msgid "Select A&ll\tCtrl+A"
+#~ msgstr "&Alles auswählen"
+
+#, fuzzy
+#~ msgid "&Toolbar"
+#~ msgstr "&Werkzeuge"
+
+#, fuzzy
+#~ msgid "&About "
+#~ msgstr "Über EasyABC"
+
+#, fuzzy
+#~ msgid "New"
+#~ msgstr "&Neu"
+
+#, fuzzy
+#~ msgid "Save"
+#~ msgstr "&Speichern"
+
+#, fuzzy
+#~ msgid "Save All"
+#~ msgstr "Speichern &als..."
+
+#, fuzzy
+#~ msgid "Saves all the active documents"
+#~ msgstr "Die aktuelle Datei speichen"
+
+#, fuzzy
+#~ msgid "Print"
+#~ msgstr "Drucke"
+
+#, fuzzy
+#~ msgid "Cut"
+#~ msgstr "&Ausschneiden"
+
+#, fuzzy
+#~ msgid "Paste"
+#~ msgstr "&Einfügen"
+
+#, fuzzy
+#~ msgid "Undo"
+#~ msgstr "&Rückgängig"
+
+#, fuzzy
+#~ msgid "Redo"
+#~ msgstr "&Wiederherstellen"
+
+#, fuzzy
+#~ msgid "Close"
+#~ msgstr "&Schließen"
+
+#, fuzzy
+#~ msgid "Select Tab"
+#~ msgstr "&Alles auswählen"
+
+#, fuzzy
+#~ msgid "&Format"
+#~ msgstr "Formatdatei"
+
+#, fuzzy
+#~ msgid "&Options..."
+#~ msgstr "ABC-Einstellungen"
+
+#, fuzzy
+#~ msgid "Sets options"
+#~ msgstr "Weniger Optionen"
+
+#, fuzzy
+#~ msgid "Options"
+#~ msgstr "ABC-Einstellungen"
+
+#, fuzzy
+#~ msgid "Show tips at start up"
+#~ msgstr "Zeige diese Wilkommensseite beim Start"
+
+#, fuzzy
+#~ msgid "Document Options"
+#~ msgstr "Öffne Dokumentation"
+
+#, fuzzy
+#~ msgid "About "
+#~ msgstr "Über EasyABC"
+
+#, fuzzy
+#~ msgid "Show file properties"
+#~ msgstr "Zeige einzelne Stimme"
+
+#, fuzzy
+#~ msgid "File Properties"
+#~ msgstr "Dateieinstellungen"
+
+#, fuzzy
+#~ msgid "Filename:"
+#~ msgstr "Dateiname"
+
+#, fuzzy
+#~ msgid "Location:"
+#~ msgstr "Beschriftung"
+
+#, fuzzy
+#~ msgid "Close Current\tCtrl+F4"
+#~ msgstr "&Schließen\tCtrl+F4"
+
+#, fuzzy
+#~ msgid "Close Current Tab"
+#~ msgstr "Schließt die aktuelle Datei"
+
+#, fuzzy
+#~ msgid "&More Windows..."
+#~ msgstr "&Stücke sortieren..."
+
+#, fuzzy
+#~ msgid "Back"
+#~ msgstr "Rückwärtiger Schrägstrich (\\)"
+
+#, fuzzy
+#~ msgid "Go to the next page"
+#~ msgstr "geht zum nächsten Takt"
+
+#, fuzzy
+#~ msgid "Home Page"
+#~ msgstr "Seite"
+
+#, fuzzy
+#~ msgid "Refresh"
+#~ msgstr "&Noten neu darstellen"
+
+#, fuzzy
+#~ msgid "Refresh the current page"
+#~ msgstr "Schließt die aktuelle Datei"
+
+#, fuzzy
+#~ msgid "Print the current page"
+#~ msgstr "Schließt die aktuelle Datei"
+
+#, fuzzy
+#~ msgid "Action"
+#~ msgstr "Ablaufanweisung"
+
+#, fuzzy
+#~ msgid "Shortcut"
+#~ msgstr "Code-Kürzel"
+
+#, fuzzy
+#~ msgid "Configure Keyboard Shortcuts"
+#~ msgstr "Farben einstellen für:"
+
+#, fuzzy
+#~ msgid "&Search:"
+#~ msgstr "Suche"
+
+#, fuzzy
+#~ msgid "Restore Defaults "
+#~ msgstr "Standardfarben wiederherstellen"
+
+#, fuzzy
+#~ msgid "Help"
+#~ msgstr "&Hilfe"
+
+#, fuzzy
+#~ msgid "Customize"
+#~ msgstr "Benutzerdefiniert"
+
+#, fuzzy
+#~ msgid "Default Style"
+#~ msgstr "Standardwert"
+
+#, fuzzy
+#~ msgid "Default style settings"
+#~ msgstr "Einstellungen für Volta typen"
+
+#, fuzzy
+#~ msgid "Colour Scheme"
+#~ msgstr "Farbe für Kommentar"
+
+#, fuzzy
+#~ msgid "Dark"
+#~ msgstr "Dunklen Modus"
+
+#, fuzzy
+#~ msgid "Close All"
+#~ msgstr "&Schließen"
+
+#, fuzzy
+#~ msgid "&Next"
+#~ msgstr "&Nächstes suchen"
+
+#, fuzzy
+#~ msgid "Pane Preview"
+#~ msgstr "&Druckvorschau"
+
+#, fuzzy
+#~ msgid "Pane Switcher"
+#~ msgstr "Ändere die Tonhöhe"
+
+#, fuzzy
+#~ msgid "HTML Code"
+#~ msgstr "HTML-Datei"
+
+#, fuzzy
+#~ msgid "HTML Name"
+#~ msgstr "HTML-Datei"
+
+#, fuzzy
+#~ msgid "Custom Colours"
+#~ msgstr "Benutzerdefiniert"
+
+#, fuzzy
+#~ msgid "Old Colour"
+#~ msgstr "Farben"
+
+#, fuzzy
+#~ msgid "New Colour"
+#~ msgstr "Farben"
+
+#, fuzzy
+#~ msgid "Red"
+#~ msgstr "&Wiederherstellen"
+
+#, fuzzy
+#~ msgid "Saturation"
+#~ msgstr "Ändere Notenwert"
+
+#, fuzzy
+#~ msgid "No"
+#~ msgstr "Nr."
+
+#, fuzzy
+#~ msgid "Choose one or more folders:"
+#~ msgstr "Ordner auswählen"
+
+#, fuzzy
+#~ msgid "Browse For Folders"
+#~ msgstr "Ordner auswählen"
+
+#, fuzzy
+#~ msgid "Folder:"
+#~ msgstr "Ordner"
+
 #, fuzzy, python-format
 #~ msgid "MIDI file not found: %s"
 #~ msgstr "Datei nicht gefunden"
@@ -4294,20 +4730,8 @@ msgstr ""
 #~ msgid "Search files"
 #~ msgstr "Suche Dateien"
 
-#~ msgid "Folder"
-#~ msgstr "Ordner"
-
-#~ msgid "Browse"
-#~ msgstr "Durchsuchen"
-
 #~ msgid "Text"
 #~ msgstr "Text"
-
-#~ msgid "Search"
-#~ msgstr "Suche"
-
-#~ msgid "Choose a folder"
-#~ msgstr "Ordner auswählen"
 
 #~ msgid "Searching directory"
 #~ msgstr "Suche Verzeichnis"
@@ -4337,27 +4761,6 @@ msgstr ""
 
 #~ msgid "Upload tune to Spillemandsportalen"
 #~ msgstr "Lade das Stück zu Spillemandsportalen hoch"
-
-#~ msgid "&New\tCtrl+N"
-#~ msgstr "&Neu\tCtrl+N"
-
-#~ msgid "&Save\tCtrl+S"
-#~ msgstr "&Speichern\tCtrl+S"
-
-#~ msgid "&Quit\tCtrl+Q"
-#~ msgstr "&Beenden\tCtrl+Q"
-
-#~ msgid "&Undo\tCtrl+Z"
-#~ msgstr "&Rückgängig\tCtrl+Z"
-
-#~ msgid "&Redo\tCtrl+Y"
-#~ msgstr "&Wiederholen\tCtrl+Y"
-
-#~ msgid "&Cut\tCtrl+X"
-#~ msgstr "&Ausschneiden\tCtrl+X"
-
-#~ msgid "&Copy\tCtrl+C"
-#~ msgstr "&Kopieren\tCtrl+C"
 
 #~ msgid "Double note lengths\tCtrl+Shift++"
 #~ msgstr "Notenlänge verdoppeln\tCtrl+Shift++"
@@ -4424,9 +4827,6 @@ msgstr ""
 #~ "Ghostscript konto nicht gefunden werden. Du musts Ghostscript "
 #~ "installieren, um diests Feature zu nutzen."
 
-#~ msgid "filename"
-#~ msgstr "Dateiname"
-
 #~ msgid "Add new tune"
 #~ msgstr "Neue Melodie"
 
@@ -4475,9 +4875,6 @@ msgstr ""
 
 #~ msgid "%d occurences successfully replaced."
 #~ msgstr "%d Vorkommen erfolgreich ersetzt."
-
-#~ msgid "&Close\tCtrl+F4"
-#~ msgstr "&Schließen\tCtrl+F4"
 
 #~ msgid "&Quit\tAlt+F4"
 #~ msgstr "&Beenden\tAlt+F4"
