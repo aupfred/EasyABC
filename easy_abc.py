@@ -10433,7 +10433,8 @@ class MyFileDropTarget(wx.FileDropTarget):
                 frame.load(filenames[0])
             except UnreadableFileError as e:
                 wx.MessageBox(str(e), _("Cannot open file"), wx.OK | wx.ICON_ERROR, parent=frame)
-            return
+                return False
+            return True
 
         progress = ProgressFrame(self.frame, -1)
         progress.Show(True)
@@ -10460,6 +10461,7 @@ class MyFileDropTarget(wx.FileDropTarget):
         if self.frame.tune_list.GetItemCount() > 0:
             self.frame.tune_list.Select(self.frame.tune_list.GetItemCount() - 1)
             self.frame.OnTuneSelected(None)
+        return True
 
 class MyTunesListFrame(wx.Frame):
     ''' Creates the TextCtrl for displaying the tunes list'''
