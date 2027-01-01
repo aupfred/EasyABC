@@ -1,7 +1,7 @@
 ![EasyABC Banner](img/EasyABCBanner.jpg "EasyABC")
 > **An open source ABC editor for Windows, macOS and Linux**
 >
-> [Source code (GitHub)](https://github.com/aupfred/EasyABC/tree/release-1.4.0) · [Downloads (SourceForge)](https://sourceforge.net/projects/easyabc/) · [Complementary guide](https://easyabc.sourceforge.io/)
+> [Source code (GitHub)](https://github.com/aupfred/EasyABC/tree/release-1.4.1) · [Downloads (SourceForge)](https://sourceforge.net/projects/easyabc/) · [Complementary guide](https://easyabc.sourceforge.io/)
 
 ---
 
@@ -61,6 +61,40 @@ A bar line in ABC is represented by the character `|`. As an alternative, simply
 
 With a multi-tune file, the score display is updated and scrolled into position when you move the text cursor in the editor. Clicking with the mouse highlights the closest note in red. For performance reasons this does not happen with the arrow keys; press `Ctrl`+`L` (*Locate*) to highlight the closest note manually.
 
+The *Edit* menu offers a set of options to help the edition.
+
+### Insert music symbols
+The *Edit ▸ Insert music symbol* submenu gives access to possible ornaments, repeat signs and dynamic marks.
+### Insert pipe ornaments
+The *Edit ▸ Insert pipe embellishment* submenu gives access to typical ornaments for Highland bagpipe and the corresponding shortcuts.
+The following table describes the shortcuts. For them to take effect you have to place the cursor before the melody note
+| Key | Effect |
+| --- | --- |
+|`Ctrl+Shift+1`|Grace note; press again to cycle {g} {d} {e} {a}|
+|`Ctrl+Shift+2`|Doubling, chosen from the next note (e.g. {gef}e)|
+|`Ctrl+Shift+3`|Strike, chosen from the next note; press again for its variants|
+|`Ctrl+Shift+4`|Taorluath {GdGe}|
+|`Ctrl+Shift+5`|Grip {GdG}|
+|`Ctrl+Shift+6`|Throw on D {Gdc} (only before d)|
+|`Ctrl+Shift+7`|Birl; press again to cycle {gAGAG} {AGAG} {GAG}|
+### Modify note length
+The *Edit ▸ Modify note length* submenu allows one to double or halve the length of the notes.
+### Aligning bars
+*Edit ▸ Align bars* aligns all `|` characters in the current
+tune; select a subset of lines first to align only those. How it works: each line is
+split into measures and separators (the aligner distinguishes all bar symbols:
+`|`, `||`, `|:`, `:|`, `|1`,
+`::`, etc.); incomplete measures are padded with pseudo-elements, and
+bar separators are centered on the last `|` they contain. Detection of
+*anacrusis* (pickup measures shorter than 80% of a full measure, computed
+from the `M:` and `L:` fields, including triplets and broken
+rhythms) lets lines that start on an off-beat align correctly; the contents inside
+bars can be aligned too. The change can be undone.
+### Transpose
+The *Edit* menu offers transposition up/down and changing note lengths
+(adjusting the `L:` field), via abc2abc.
+
+
 ## Typing assistance
 <!-- Screenshot to add: ABC assist panel while typing (abc-assist.png) -->
 
@@ -98,7 +132,10 @@ Select the note you want to attach a symbol to, then pick the symbol from one of
 
 ### Zoom and pages
 
-A toolbar slider controls the size of the score. Tunes that don't fit on a page are split into several pages, selectable from a drop-down menu; EasyABC auto-scrolls the score as you move through the ABC code but does not switch pages automatically. For very long tunes, you can turn off automatic score updates and refresh manually with `F5`.
+A toolbar slider controls the size of the score. Clicking on the slider with
+`Ctrl` key down will put back the zoom to 100%. Clicking on the slider with
+`Ctrl`+`Shift` keys down will adjust the zoom to musicscore width.
+Tunes that don't fit on a page are split into several pages, selectable from a drop-down menu; EasyABC auto-scrolls the score as you move through the ABC code but does not switch pages automatically. For very long tunes, you can turn off automatic score updates and refresh manually with `F5`.
 
 ## Playback and MIDI
 
@@ -115,29 +152,28 @@ A toolbar slider controls the size of the score. Tunes that don't fit on a page 
 
 ## Import / Export
 
-To add an ABC, XML, NWC or MIDI file to the current collection, drag and drop it onto the EasyABC window, or use *File ▸ Import and add…*. The *File ▸ Export (all or selected)* menu saves the current tune or the whole book in several formats:
+To add ABC, XML, NWC or MIDI files to the current collection, drag and drop them onto the EasyABC window, or use *File ▸ Import and add…*.
+drag and drop works with a list of files, not only one by one. A progress dialog is shown to follow the process.
+The *File ▸ Export (all or selected)* menu saves the current tune or the whole book in several formats:
 
 - **MIDI** — copies the file generated during playback from the cache to a location of your choice (cache files have random names, so exporting is the proper way to keep them).
 - **PDF** — via Ghostscript or `ps2pdf` (see Installation).
 - **HTML** — the score is embedded as SVG inside an HTML file, viewable in any browser without special software (browser add-ons can even print it). The **interactive HTML** variant embeds the ABC file and links it to Jef Moine's *abc2svg* JavaScript library: the tune is rendered in the browser and can be played while following the score — an internet connection is required.
 - **MusicXML** — via abc2xml (Willem Vree's code, included in EasyABC), the standard format for exchanging digital sheet music, e.g. for MuseScore.
 - **ABC** — unlike *File ▸ Save*, which saves the whole open file, this option exports only the selected tune.
-- **WAV** — the tune is first converted to MIDI by abc2midi, then the MIDI file to a WAV audio file.
-
+- **WAV** — the tune is first converted to MIDI by abc2midi, then the MIDI file to a WAV audio file with Fluidsynth or VLC (macOS only). A Soundfont is required in the settings.
+- **MP3** — the tune is first converted to MIDI by abc2midi, then
+    the MIDI file to a WAV audio file with Fluidsynth or VLC (macOS only) and then to MP3 with ffmpeg.
+    A Soundfont and ffmpeg are required in the settings.
+- **AAC** — the tune is first converted to MIDI by abc2midi, then
+    the MIDI file to a WAV audio file with Fluidsynth or VLC (macOS only) and then to M4A with ffmpeg or afconvert on macOS.
+    A Soundfont and ffmpeg are required in the settings. (on macOS it can be enough to have VLC installed)
 - `.nwc` files get specific post-processing: *Boxmarks* font text annotations are translated into ABC decorations (trills, bowings, etc.); in two-voice songs with repeat alternatives, bar symbols from the first voice are copied to the second so the generated MIDI is correct.
 - ABC files are read as latin-1 by default; add a `%%abc-charset utf-8` line to use Unicode.
 
 **Printing**: *File ▸ Print* prints the current tune. On Windows and macOS the quality may be limited (bitmap rendering); for high-quality print-outs, export to PDF first.
 
 ## Tools
-
-### Aligning bars
-
-*Edit ▸ Align bars* aligns all `|` characters in the current tune; select a subset of lines first to align only those. How it works: each line is split into measures and separators (the aligner distinguishes all bar symbols: `|`, `||`, `|:`, `:|`, `|1`, `::`, etc.); incomplete measures are padded with pseudo-elements, and bar separators are centered on the last `|` they contain. Detection of *anacrusis* (pickup measures shorter than 80% of a full measure, computed from the `M:` and `L:` fields, including triplets and broken rhythms) lets lines that start on an off-beat align correctly; the contents inside bars can be aligned too. The change can be undone.
-
-### Transpose
-
-The *Edit* menu offers transposition up/down and changing note lengths (adjusting the `L:` field), via abc2abc.
 
 ### Incipits
 
@@ -265,7 +301,7 @@ Finally, the pane detects **invalid characters** and offers to replace them, sho
 EasyABC relies on MIDI synthesizers to produce audio. Native MIDI support has become rarer on modern systems (Windows Media Player no longer ships with Windows 10 by default), so playback sometimes needs manual setup:
 
 - **Windows**: playback usually works seamlessly; score following works both forward and reverse.
-- **macOS**: output goes through the system MIDI synthesizer (QuickTime / mplay).
+- **macOS**: output goes through the system MIDI synthesizer (DLS Synth via mplay or via fluidsynth if a soundfont is provided in the settings).
 - **FluidSynth**: when the `fluidsynthplayer` library is available, EasyABC plays the tune using a SoundFont (`.sf2`) specified in the settings — much more realistic timbres than the default GM synthesizer. Note that players such as TiMidity and FluidSynth do not come with soundfonts: you must install a `.sf2` and point EasyABC at it (e.g. `/usr/share/sounds/sf2/FluidR3_GM.sf2` on Linux).
 - **Linux**: if playback produces no sound, the easy way out is to specify **fluidsynth** as your MIDI player; the proper solution goes through **JACK**: start `jackd` and add `--audio-driver=jack --connect-jack-outputs` to the MIDI player parameters.
 - As a last resort, an **external MIDI player** can be specified in *File ▸ Settings ▸ File Settings* — but score following no longer works.
@@ -286,12 +322,14 @@ On first use, specify the top-level folder where your ABC files live (subfolders
 
 - Each pane ("Tune list", "ABC code", "Musical score") can be moved by dragging its title bar; the buttons on the right of the caption minimize/maximize/restore the pane.
 - *View ▸ Restore default layout* resets the arrangement.
-- Editor font size: `Ctrl`+`+` / `Ctrl`+`−`, or *View ▸ Change font*.
+- Editor font size: *View ▸ Change font*.
+- Editor zoom: `Ctrl`+`+` or `=` / `Ctrl`+`−` / `Ctrl`+`0` or `à`, to zoom in or out or back to standard.
+    The `Ctrl`+Mousewheel can also be used.
 - The *Messages* window shows the output of the external programs (abcm2ps, abc2midi…), useful for diagnosing ABC syntax errors.
 
 ## Running EasyABC from source
 
-This procedure is common to Windows, macOS, Linux and the Raspberry Pi; on Linux and the Raspberry Pi it is the recommended way to run EasyABC. First get the code from the [release-1.4.0](https://github.com/aupfred/EasyABC/tree/release-1.4.0) branch of the GitHub repository (*Code ▸ Download ZIP* button, or `git clone -b release-1.4.0`).
+This procedure is common to Windows, macOS, Linux and the Raspberry Pi; on Linux and the Raspberry Pi it is the recommended way to run EasyABC. First get the code from the [release-1.4.1](https://github.com/aupfred/EasyABC/tree/release-1.4.1) branch of the GitHub repository (*Code ▸ Download ZIP* button, or `git clone -b release-1.4.1`).
 
 ### With a Python virtual environment (recommended)
 
@@ -365,6 +403,22 @@ A summary of the changes since version 1.3.5 — the complete log is available i
 - Improvements: note highlighting following the editor cursor, multivoice graphical selection, respect of `%%abc-charset`, window title marking unsaved changes.
 - Updated xml2abc/abc2xml and adaptation to newer abcMIDI and Python versions; many playback, display and copy/paste fixes.
 
+### 1.4.1.0
+
+- Improved **MIDI playback and recording**, including
+  FluidSynth support on macOS and better playback responsiveness.
+- Improved **audio export on macOS**, with VLC support
+  for WAV export and AAC conversion via afconvert.
+- Improved **score navigation**: adjustable zoom to
+  window width, refined zoom range (60–200%), and fixes for
+  note following and chord selection.
+- New Highland bagpipe embellishment shortcuts; automatic import
+  of MIDI, MusicXML and NWC files; normalization of non-standard
+  ABC key signatures.
+- Updated German and Italian translations; improved external tool
+  handling, tempo controls, and numerous fixes for MIDI recording,
+  repeats, full-screen mode and file operations.
+
 ## Credits — software components used by EasyABC
 
 - [abcm2ps](http://moinejf.free.fr/) — ABC to score images (Jean-François Moine)
@@ -374,10 +428,11 @@ A summary of the changes since version 1.3.5 — the complete log is available i
 - [wxPython](https://www.wxpython.org/) — cross-platform UI framework
 - [Scintilla](https://www.scintilla.org/) — the text editor used for ABC code
 - [PortMIDI](https://sourceforge.net/apps/trac/portmedia/wiki/portmidi) / pygame — real-time MIDI input
+- [FluidSynth](https://www.fluidsynth.org/) for playing midi (and made fit for Python with a [player](https://wim.vree.org/svgParse/testplayer.html) by [Willem Vree](https://wim.vree.org/svgParse/))
 - FluidG3 GM Soundfont from Frank Wen embedded in the Windows setup
 - Thanks to all the project's translators and contributors.
 
-EasyABC is published under the [GPL v2 license](https://www.gnu.org/licenses/). Bug reports and source code:  [jwdj/EasyABC](https://github.com/jwdj/EasyABC) repository. Also available here with tags and releases: [GitHub (aupfred/EasyABC, release-1.4.0 branch)](https://github.com/aupfred/EasyABC/tree/release-1.4.0) Frozen versions are also downloadable from [SourceForge](https://sourceforge.net/projects/easyabc/), which also hosts a [complementary guide](https://easyabc.sourceforge.io/).
+EasyABC is published under the [GPL v2 license](https://www.gnu.org/licenses/). Bug reports and source code:  [jwdj/EasyABC](https://github.com/jwdj/EasyABC) repository. Also available here with tags and releases: [GitHub (aupfred/EasyABC, release-1.4.1 branch)](https://github.com/aupfred/EasyABC/tree/release-1.4.1) Frozen versions are also downloadable from [SourceForge](https://sourceforge.net/projects/easyabc/), which also hosts a [complementary guide](https://easyabc.sourceforge.io/).
 ## Keyboard shortcuts
 
 - <kbd>F5</kbd> Refresh

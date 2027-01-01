@@ -76,7 +76,7 @@
   <img src="img/EasyABCBanner.jpg" alt="EasyABC" style="max-width:1420px;width:100%;border-radius:12px;margin-bottom:1rem;">
   <h1>EasyABC</h1>
   <p>An open source ABC editor for Windows, macOS and Linux</p>
-  <p>Version 1.4.0.0 — GPLv2 License</p>
+  <p>Version 1.4.1.0 — GPLv2 License</p>
   <div class="badges">
     <span class="badge">Windows</span>
     <span class="badge">macOS</span>
@@ -84,7 +84,7 @@
     <span class="badge">abcm2ps + abcMIDI</span>
   </div>
   <p style="margin-top:1rem; opacity:0.95;">
-    <a href="https://github.com/aupfred/EasyABC/tree/release-1.4.0" style="color:#fff;">Source code (GitHub)</a> ·
+    <a href="https://github.com/aupfred/EasyABC/tree/release-1.4.1" style="color:#fff;">Source code (GitHub)</a> ·
     <a href="https://sourceforge.net/projects/easyabc/" style="color:#fff;">Downloads (SourceForge)</a> ·
     <a href="https://easyabc.sourceforge.io/" style="color:#fff;">Complementary guide</a>
   </p>
@@ -208,6 +208,38 @@ CDEF | G2</code></pre>
   closest note in red. For performance reasons this does not happen with the arrow
   keys; press <span class="kbd">Ctrl</span>+<span class="kbd">L</span> (<em>Locate</em>)
   to highlight the closest note manually.</p>
+  <p>The <em>Edit</em> menu offers a set of options to help the edition.</p>
+  <h3>Insert music symbols</h3>
+  <p>The <em>Edit ▸ Insert music symbol</em> submenu gives access to possible ornaments, repeat signs and dynamic marks.</p>
+  <h3>Insert pipe ornaments</h3>
+  <p>The <em>Edit ▸ Insert pipe embellishment</em> submenu gives access to typical ornaments for Highland bagpipe and the corresponding shortcuts.
+  The following table describes the shortcuts. For them to take effect you have to place the cursor before the melody note</p>
+  <table>
+    <tr><th>Key</th><th>Effect</th></tr>
+    <tr><td><span class="kbd">Ctrl+Shift+1</span></td><td>Grace note; press again to cycle {g} {d} {e} {a}</td></tr>
+    <tr><td><span class="kbd">Ctrl+Shift+2</span></td><td>Doubling, chosen from the next note (e.g. {gef}e)</td></tr>
+    <tr><td><span class="kbd">Ctrl+Shift+3</span></td><td>Strike, chosen from the next note; press again for its variants</td></tr>
+    <tr><td><span class="kbd">Ctrl+Shift+4</span></td><td>Taorluath {GdGe}</td></tr>
+    <tr><td><span class="kbd">Ctrl+Shift+5</span></td><td>Grip {GdG}</td></tr>
+    <tr><td><span class="kbd">Ctrl+Shift+6</span></td><td>Throw on D {Gdc} (only before d)</td></tr>
+    <tr><td><span class="kbd">Ctrl+Shift+7</span></td><td>Birl; press again to cycle {gAGAG} {AGAG} {GAG}</td></tr>
+  </table>
+  <h3>Modify note length</h3>
+  <p>The <em>Edit ▸ Modify note length</em> submenu allows one to double or halve the length of the notes.</p>
+  <h3>Aligning bars</h3>
+  <p><em>Edit ▸ Align bars</em> aligns all <code>|</code> characters in the current
+  tune; select a subset of lines first to align only those. How it works: each line is
+  split into measures and separators (the aligner distinguishes all bar symbols:
+  <code>|</code>, <code>||</code>, <code>|:</code>, <code>:|</code>, <code>|1</code>,
+  <code>::</code>, etc.); incomplete measures are padded with pseudo-elements, and
+  bar separators are centered on the last <code>|</code> they contain. Detection of
+  <em>anacrusis</em> (pickup measures shorter than 80% of a full measure, computed
+  from the <code>M:</code> and <code>L:</code> fields, including triplets and broken
+  rhythms) lets lines that start on an off-beat align correctly; the contents inside
+  bars can be aligned too. The change can be undone.</p>
+  <h3>Transpose</h3>
+  <p>The <em>Edit</em> menu offers transposition up/down and changing note lengths
+  (adjusting the <code>L:</code> field), via abc2abc.</p>
 </section>
 
 <section id="assistance">
@@ -264,11 +296,17 @@ CDEF | G2</code></pre>
   <p>Select the note you want to attach a symbol to, then pick the symbol from one of
   the toolbar drop-down menus (ornaments, dynamics, articulations, etc.).</p>
   <h3>Zoom and pages</h3>
-  <p>A toolbar slider controls the size of the score. Tunes that don't fit on a page
-  are split into several pages, selectable from a drop-down menu; EasyABC auto-scrolls
-  the score as you move through the ABC code but does not switch pages automatically.
-  For very long tunes, you can turn off automatic score updates and refresh manually
-  with <span class="kbd">F5</span>.</p>
+  <p>A toolbar slider controls the size of the score.
+  Hold <span class="kbd">Ctrl</span> while clicking the slider
+  to reset the zoom to 100%, or
+  <span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>
+  to adjust the zoom to the score width.
+  Tunes that don't fit on a page are split into several pages,
+  selectable from a drop-down menu;
+  EasyABC auto-scrolls the score as you move through the ABC code
+  but does not switch pages automatically.
+  For very long tunes, you can turn off automatic score updates
+  and refresh manually with <span class="kbd">F5</span>.</p>
 </section>
 
 <section id="playback">
@@ -303,9 +341,10 @@ CDEF | G2</code></pre>
 
 <section id="import-export">
   <h2>Import / Export</h2>
-  <p>To add an ABC, XML, NWC or MIDI file to the current collection, drag and drop it
-  onto the EasyABC window, or use <em>File ▸ Import and add…</em>. The
-  <em>File ▸ Export (all or selected)</em> menu saves the current tune or the whole
+  <p>To add ABC, XML, NWC or MIDI files to the current collection, drag and drop them
+  onto the EasyABC window, or use <em>File ▸ Import and add…</em>. The drag and drop works
+  with a list of files, not only one by one. A progress dialog is shown to follow the process.
+  The <em>File ▸ Export (all or selected)</em> menu saves the current tune or the whole
   book in several formats:</p>
   <ul>
     <li><strong>MIDI</strong> — copies the file generated during playback from the
@@ -324,7 +363,14 @@ CDEF | G2</code></pre>
     <li><strong>ABC</strong> — unlike <em>File ▸ Save</em>, which saves the whole open
     file, this option exports only the selected tune.</li>
     <li><strong>WAV</strong> — the tune is first converted to MIDI by abc2midi, then
-    the MIDI file to a WAV audio file.</li>
+    the MIDI file to a WAV audio file with Fluidsynth or VLC (macOS only).
+    A Soundfont is required in the settings.</li>
+    <li><strong>MP3</strong> — the tune is first converted to MIDI by abc2midi, then
+    the MIDI file to a WAV audio file with Fluidsynth or VLC (macOS only) and then to MP3 with ffmpeg.
+    A Soundfont and ffmpeg are required in the settings.</li>
+    <li><strong>AAC</strong> — the tune is first converted to MIDI by abc2midi, then
+    the MIDI file to a WAV audio file with Fluidsynth or VLC (macOS only) and then to M4A with ffmpeg or afconvert on macOS.
+    A Soundfont and ffmpeg are required in the settings. (on macOS it can be enough to have VLC installed)</li>
   </ul>
   <ul>
     <li><code>.nwc</code> files get specific post-processing: <em>Boxmarks</em> font
@@ -341,20 +387,6 @@ CDEF | G2</code></pre>
 
 <section id="tools">
   <h2>Tools</h2>
-  <h3>Aligning bars</h3>
-  <p><em>Edit ▸ Align bars</em> aligns all <code>|</code> characters in the current
-  tune; select a subset of lines first to align only those. How it works: each line is
-  split into measures and separators (the aligner distinguishes all bar symbols:
-  <code>|</code>, <code>||</code>, <code>|:</code>, <code>:|</code>, <code>|1</code>,
-  <code>::</code>, etc.); incomplete measures are padded with pseudo-elements, and
-  bar separators are centered on the last <code>|</code> they contain. Detection of
-  <em>anacrusis</em> (pickup measures shorter than 80% of a full measure, computed
-  from the <code>M:</code> and <code>L:</code> fields, including triplets and broken
-  rhythms) lets lines that start on an off-beat align correctly; the contents inside
-  bars can be aligned too. The change can be undone.</p>
-  <h3>Transpose</h3>
-  <p>The <em>Edit</em> menu offers transposition up/down and changing note lengths
-  (adjusting the <code>L:</code> field), via abc2abc.</p>
   <h3>Incipits</h3>
   <p><em>Tools ▸ Generate incipits file...</em> produces an ABC file with an overview
   of how each tune starts (number of bars, repeats and titles, and sort fields are
@@ -605,7 +637,7 @@ CDEF | G2</code></pre>
     <li><strong>Windows</strong>: playback usually works seamlessly; score following
     works both forward and reverse.</li>
     <li><strong>macOS</strong>: output goes through the system MIDI synthesizer
-    (QuickTime / mplay).</li>
+    (DLS Synth via mplay or via fluidsynth if a soundfont is provided in the settings).</li>
     <li><strong>FluidSynth</strong>: when the <code>fluidsynthplayer</code> library is
     available, EasyABC plays the tune using a SoundFont (<code>.sf2</code>) specified
     in the settings — much more realistic timbres than the default GM synthesizer.
@@ -646,9 +678,11 @@ CDEF | G2</code></pre>
     its title bar; the buttons on the right of the caption minimize/maximize/restore
     the pane.</li>
     <li><em>View ▸ Restore default layout</em> resets the arrangement.</li>
-    <li>Editor font size: <span class="kbd">Ctrl</span>+<span class="kbd">+</span> /
-    <span class="kbd">Ctrl</span>+<span class="kbd">−</span>, or
-    <em>View ▸ Change font</em>.</li>
+    <li>Editor font size:  <em>View ▸ Change font</em>.</li>
+    <li>Editor zoom: <span class="kbd">Ctrl</span>+<span class="kbd">+</span> or <span class="kbd">=</span> /
+    <span class="kbd">Ctrl</span>+<span class="kbd">−</span> /
+    <span class="kbd">Ctrl</span>+<span class="kbd">0</span> or <span class="kbd">à</span>, to zoom in or out or back to standard.
+    The <span class="kbd">Ctrl</span>+Mousewheel can also be used.</li>
     <li>The <em>Messages</em> window shows the output of the external programs
     (abcm2ps, abc2midi…), useful for diagnosing ABC syntax errors.</li>
   </ul>
@@ -660,10 +694,10 @@ CDEF | G2</code></pre>
   Linux if you are not using deb packages it is the recommended way to run EasyABC.
   EasyABC is known to work starting from Python 3.10 up to at least 3.13.
   First get the code from the <a href="https://sourceforge.net/projects/easyabc/">SourceForge</a>, or from Github 
-  <a href="https://github.com/aupfred/EasyABC/tree/release-1.4.0">release-1.4.0</a> or if you prefer latest developper one
+  <a href="https://github.com/aupfred/EasyABC/tree/release-1.4.1">release-1.4.1</a> or if you prefer latest developper one
     other branches of the GitHub
     repository (<em>Code ▸ Download ZIP</em> button, or
-  <code>git clone -b release-1.4.0</code>).</p>
+  <code>git clone -b release-1.4.1</code>).</p>
   <h3>With a Python virtual environment (recommended)</h3>
   <ol>
     <li>Install <strong>Python 3.10 or later</strong> (the versions tested primarily
@@ -777,6 +811,22 @@ pip install -r requirements.txt</code></pre>
     <li>Updated xml2abc/abc2xml and adaptation to newer abcMIDI and Python versions;
     many playback, display and copy/paste fixes.</li>
   </ul>
+  <h3>1.4.1.0</h3>
+  <ul>
+    <li>Improved <strong>MIDI playback and recording</strong>, including
+    FluidSynth support on macOS and better playback responsiveness.</li>
+    <li>Improved <strong>audio export on macOS</strong>, with VLC support
+    for WAV export and AAC conversion via afconvert.</li>
+    <li>Improved <strong>score navigation</strong>: adjustable zoom to
+    window width, refined zoom range (60–200%), and fixes for
+    note following and chord selection.</li>
+    <li>New Highland bagpipe embellishment shortcuts; automatic import
+    of MIDI, MusicXML and NWC files; normalization of non-standard
+    ABC key signatures.</li>
+    <li>Updated German and Italian translations; improved external tool
+    handling, tempo controls, and numerous fixes for MIDI recording,
+    repeats, full-screen mode and file operations.</li>
+  </ul>
 </section>
 
 <section id="credits">
@@ -795,7 +845,7 @@ pip install -r requirements.txt</code></pre>
   </ul>
   <p>EasyABC is published under the <a href="https://www.gnu.org/licenses/">GPLv2 license</a>.
     Bug reports and source code:  <a href="https://github.com/jwdj/EasyABC">jwdj/EasyABC</a> repository.
-    Also available here with tags and releases: <a href="https://github.com/aupfred/EasyABC/tree/release-1.4.0">GitHub (aupfred/EasyABC, release-1.4.0 branch)</a>
+    Also available here with tags and releases: <a href="https://github.com/aupfred/EasyABC/tree/release-1.4.1">GitHub (aupfred/EasyABC, release-1.4.1 branch)</a>
     Frozen versions are also downloadable from
     <a href="https://sourceforge.net/projects/easyabc/">SourceForge</a>, which also hosts
     a <a href="https://easyabc.sourceforge.io/">complementary guide</a> (2026).</p>

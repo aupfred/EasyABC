@@ -76,7 +76,7 @@
   <img src="img/EasyABCBanner.jpg" alt="EasyABC" style="max-width:1420px;width:100%;border-radius:12px;margin-bottom:1rem;">
   <h1>EasyABC</h1>
   <p>Éditeur ABC libre et open source pour Windows, macOS et Linux</p>
-  <p>Version 1.4.0.0b — Licence LGPL</p>
+  <p>Version 1.4.1.0 — Licence GPLv2</p>
   <div class="badges">
     <span class="badge">Windows</span>
     <span class="badge">macOS</span>
@@ -84,7 +84,7 @@
     <span class="badge">abcm2ps + abcMIDI</span>
   </div>
   <p style="margin-top:1rem; opacity:0.95;">
-    <a href="https://github.com/aupfred/EasyABC/tree/release-1.4.0" style="color:#fff;">Code source (GitHub)</a> ·
+    <a href="https://github.com/aupfred/EasyABC/tree/release-1.4.1" style="color:#fff;">Code source (GitHub)</a> ·
     <a href="https://sourceforge.net/projects/easyabc/" style="color:#fff;">Téléchargements (SourceForge)</a> ·
     <a href="https://easyabc.sourceforge.net/" style="color:#fff;">Guide complémentaire</a>
   </p>
@@ -181,7 +181,7 @@ CDEF | G2</code></pre>
     <li>Zoom de la partition et de l'éditeur.</li>
     <li>Import MusicXML, MIDI et Noteworthy Composer (traduction MIDI→ABC maison,
     produisant un code lisible avec des liaisons de croches raisonnables).</li>
-    <li>Export MIDI, SVG, PDF, HTML (morceau courant ou carnet complet).</li>
+    <li>Export MIDI, SVG, PDF, HTML, MusicXML, WAV, MP3 et AAC (morceau courant ou carnet complet, selon le format).</li>
     <li>Sélection des notes à la souris et insertion de symboles via les menus de la barre d'outils.</li>
     <li>Lecture MIDI du morceau actif, avec tempo et position réglables, bouclage et
     introduction («&nbsp;count-in&nbsp;») optionnelle à la façon d'un métronome.</li>
@@ -199,6 +199,7 @@ CDEF | G2</code></pre>
     pour un rendu MIDI plus simple.</li>
     <li>Prise en charge du «&nbsp;sticky rhythm&nbsp;» de MC Music Editor
     (<code>L: mcm_default</code>).</li>
+  <li>ABC assist pour accompagner la saisie ; recherche dans un dossier et barre de progression pour les opérations longues.</li>
   </ul>
 </section>
 
@@ -213,6 +214,38 @@ CDEF | G2</code></pre>
   raisons de performance, cela ne se produit pas avec les flèches du clavier&nbsp;; appuyez
   alors sur <span class="kbd">Ctrl</span>+<span class="kbd">L</span> (<em>Locate</em>) pour
   forcer la mise en évidence manuellement.</p>
+  <p>Le menu <em>Édition</em> propose plusieurs outils pour faciliter la saisie et la modification des morceaux.</p>
+  <h3>Insérer des symboles musicaux</h3>
+  <p>Le sous-menu <em>Édition ▸ Insérer un symbole musical</em> permet d'ajouter des ornements, des signes de reprise et des nuances.</p>
+  <h3>Insérer des ornements de cornemuse</h3>
+  <p>Le sous-menu <em>Édition ▸ Insérer un ornement de cornemuse</em> propose des ornements de cornemuse écossaise (Highland bagpipe) et leurs raccourcis. Placez le curseur avant la note mélodique concernée.</p>
+  <table>
+    <tr><th>Raccourci</th><th>Effet</th></tr>
+    <tr><td><span class="kbd">Ctrl+Shift+1</span></td><td>Note d'agrément ; appuyez de nouveau pour alterner entre {g}, {d}, {e} et {a}.</td></tr>
+    <tr><td><span class="kbd">Ctrl+Shift+2</span></td><td>Doubling, choisi selon la note suivante (ex. {gef}e).</td></tr>
+    <tr><td><span class="kbd">Ctrl+Shift+3</span></td><td>Strike, choisi selon la note suivante ; appuyez de nouveau pour parcourir ses variantes.</td></tr>
+    <tr><td><span class="kbd">Ctrl+Shift+4</span></td><td>Taorluath {GdGe}.</td></tr>
+    <tr><td><span class="kbd">Ctrl+Shift+5</span></td><td>Grip {GdG}.</td></tr>
+    <tr><td><span class="kbd">Ctrl+Shift+6</span></td><td>Throw on D {Gdc} (uniquement avant d).</td></tr>
+    <tr><td><span class="kbd">Ctrl+Shift+7</span></td><td>Birl ; appuyez de nouveau pour alterner entre {gAGAG}, {AGAG} et {GAG}.</td></tr>
+  </table>
+  <h3>Modifier la durée des notes</h3>
+  <p>Le sous-menu <em>Édition ▸ Modifier la durée des notes</em> permet de doubler ou de diviser par deux leur durée.</p>
+  <h3>Aligner les barres</h3>
+  <p><em>Édition ▸ Aligner les barres</em> aligne tous les <code>|</code> du morceau courant&nbsp;;
+  sélectionnez d'abord des lignes pour n'aligner que celles-ci.
+  Le fonctionnement&nbsp;: chaque ligne est découpée en mesures et séparateurs
+  (l'alignement distingue tous les symboles de barre&nbsp;: <code>|</code>,
+  <code>||</code>, <code>|:</code>, <code>:|</code>, <code>|1</code>, <code>|:</code>,
+  <code>::</code>, etc.)&nbsp;; les mesures incomplètes sont complétées par des
+  pseudo-éléments, et les séparateurs sont centrés sur le dernier <code>|</code> qu'ils
+  contiennent. La détection des <em>anacrouses</em> (mesures incomplètes ne dépassant pas 80&nbsp;% d'une mesure pleine, calculées à partir des champs <code>M:</code> et <code>L:</code>,
+  triolets et rythmes pointés inclus) permet d'aligner correctement des lignes dont
+  certaines commencent sur un temps faible&nbsp;; les mesures internes peuvent
+  également être alignées entre elles. L'opération est annulable.</p>
+  <h3>Transposer</h3>
+  <p><em>Édition</em> propose la transposition vers le haut/bas et le changement des durées
+  de notes (avec mise à jour du champ <code>L:</code>), via abc2abc.</p>
 </section>
 
 <section id="assistance">
@@ -271,7 +304,10 @@ CDEF | G2</code></pre>
   <p>Sélectionnez la note concernée dans la portée, puis choisissez le symbole dans l'un des
   menus déroulants de la barre d'outils (ornements, nuances, articulations, etc.).</p>
   <h3>Zoom et pages</h3>
-  <p>Un curseur dans la barre d'outils règle la taille de la partition. Les morceaux trop
+  <p>Un curseur dans la barre d'outils règle la taille de la partition. Maintenez
+  <span class="kbd">Ctrl</span> en cliquant sur le curseur pour rétablir le zoom à 100 %, ou
+  <span class="kbd">Ctrl</span>+<span class="kbd">Shift</span> en cliquant pour ajuster
+  le zoom à la largeur de la partition. Les morceaux trop
   longs pour une page sont découpés en plusieurs pages, sélectionnables via un menu
   déroulant&nbsp;; EasyABC fait défiler la partition automatiquement en suivant le curseur
   ABC, mais ne change pas de page tout seul. Pour les très longs morceaux, vous pouvez
@@ -313,9 +349,10 @@ CDEF | G2</code></pre>
 
 <section id="import-export">
   <h2>Import / Export</h2>
-  <p>Pour ajouter un fichier ABC, XML, NWC ou MIDI au carnet courant, glissez-déposez-le
-  sur la fenêtre EasyABC, ou utilisez <em>Fichier ▸ Importer et ajouter…</em>. Le menu
-  <em>Fichier ▸ Exporter (tout ou sélection)</em> permet d'exporter le morceau courant
+  <p>Pour ajouter des fichiers ABC, XML, NWC ou MIDI au carnet courant, glissez-déposez-les
+  sur la fenêtre EasyABC, ou utilisez <em>Fichier ▸ Importer et ajouter…</em>.
+  Le glisser-déposer accepte plusieurs fichiers à la fois ; une fenêtre de progression permet de suivre l'opération.
+  Le menu <em>Fichier ▸ Exporter (tout ou sélection)</em> permet d'exporter le morceau courant
   ou tout le carnet dans différents formats&nbsp;:</p>
   <ul>
     <li><strong>MIDI</strong> — le fichier créé par la lecture est copié du cache vers
@@ -336,7 +373,13 @@ CDEF | G2</code></pre>
     enregistre tout le fichier ouvert, cette option n'exporte que le morceau
     sélectionné.</li>
     <li><strong>WAV</strong> — le morceau est converti en MIDI par abc2midi, puis le
-    MIDI en fichier audio WAV.</li>
+    MIDI en fichier audio WAV avec FluidSynth ou VLC (sur macOS). Une SoundFont doit être configurée.</li>
+    <li><strong>MP3</strong> — le morceau est converti en MIDI par abc2midi, puis le
+    MIDI en fichier audio WAV avec FluidSynth ou VLC (sur macOS) et enfin converti en MP3 par ffmpeg.
+    Une SoundFont et ffmpeg doivent être configurés.</li>
+    <li><strong>AAC</strong> — le morceau est converti en MIDI par abc2midi, puis le
+    MIDI en fichier audio WAV avec FluidSynth ou VLC (sur macOS) et enfin converti en M4A par ffmpeg ou afconvert sur macOS.
+    Une SoundFont et ffmpeg doivent être configurés (sauf sur macOS si VLC est installé).</li>
   </ul>
   <ul>
     <li>Les fichiers <code>.nwc</code> bénéficient d'un post-traitement&nbsp;: les textes en
@@ -355,21 +398,6 @@ CDEF | G2</code></pre>
 
 <section id="outils">
   <h2>Outils</h2>
-  <h3>Aligner les barres</h3>
-  <p><em>Édition ▸ Aligner les barres</em> aligne tous les <code>|</code> du morceau courant&nbsp;;
-  sélectionnez d'abord des lignes pour n'aligner que celles-ci.
-  Le fonctionnement&nbsp;: chaque ligne est découpée en mesures et séparateurs
-  (l'alignement distingue tous les symboles de barre&nbsp;: <code>|</code>,
-  <code>||</code>, <code>|:</code>, <code>:|</code>, <code>|1</code>, <code>|:</code>,
-  <code>::</code>, etc.)&nbsp;; les mesures incomplètes sont complétées par des
-  pseudo-éléments, et les séparateurs sont centrés sur le dernier <code>|</code> qu'ils
-  contiennent. La détection des <em>anacrouses</em> (mesures incomplètes ne dépassant pas 80&nbsp;% d'une mesure pleine, calculées à partir des champs <code>M:</code> et <code>L:</code>,
-  triolets et rythmes pointés inclus) permet d'aligner correctement des lignes dont
-  certaines commencent sur un temps faible&nbsp;; les mesures internes peuvent
-  également être alignées entre elles. L'opération est annulable.</p>
-  <h3>Transposer</h3>
-  <p><em>Édition</em> propose la transposition vers le haut/bas et le changement des durées
-  de notes (avec mise à jour du champ <code>L:</code>), via abc2abc.</p>
   <h3>Incipits</h3>
   <p><em>Outils ▸ Générer le fichier d'incipits</em> produit un carnet d'extraits de
   débuts de morceaux (nombre de mesures, de reprises, de titres et critères de tri
@@ -403,9 +431,11 @@ CDEF | G2</code></pre>
     «&nbsp;Portée musicale&nbsp;») peut être déplacé en glissant sa barre de titre&nbsp;;
     les boutons à droite du titre réduisent/restaurent le volet.</li>
     <li><em>Affichage ▸ Restaurer la disposition</em> rétablit la disposition par défaut.</li>
-    <li>Taille de police de l'éditeur&nbsp;: <span class="kbd">Ctrl</span>+<span class="kbd">+</span>
-    / <span class="kbd">Ctrl</span>+<span class="kbd">−</span>, ou
-    <em>Affichage ▸ Changer la police</em>.</li>
+    <li>Taille de police de l'éditeur&nbsp;: <em>Affichage ▸ Changer la police</em>.</li>
+    <li>Zoom de l'éditeur&nbsp;: <span class="kbd">Ctrl</span>+<span class="kbd">+</span> ou <span class="kbd">=</span> /
+    <span class="kbd">Ctrl</span>+<span class="kbd">−</span> /
+    <span class="kbd">Ctrl</span>+<span class="kbd">0</span> ou <span class="kbd">à</span>, pour zoomer, dézoomer ou réinitialiser le zoom.
+    Le maintien de <span class="kbd">Ctrl</span> avec la molette de la souris sert aussi pour le zoom.</li>
     <li>La fenêtre <em>Messages</em> affiche la sortie des programmes externes (abcm2ps,
     abc2midi…), utile pour diagnostiquer les erreurs de syntaxe ABC.</li>
   </ul>
@@ -520,6 +550,9 @@ CDEF | G2</code></pre>
   <p>Options de conversion MusicXML ⇄ ABC (xml2abc / abc2xml), considérées comme
   expérimentales. MuseScore est une bonne solution complémentaire pour afficher et
   jouer des fichiers MusicXML.</p>
+  <h3>Couleurs</h3>
+  <p>Ce panneau permet de personnaliser les couleurs utilisées dans EasyABC. Sélectionnez d'abord le mode d'affichage (clair ou sombre), puis définissez les couleurs correspondantes.</p>
+  <p>Il est désormais possible d'utiliser une couleur pour la sélection et une autre pour le suivi de partition pendant la lecture. Le mode sombre suit le réglage du système d'exploitation ; il est aussi possible de conserver un fond clair et chaleureux pour la partition en mode sombre.</p>
 </section>
 
 <section id="abcassist">
@@ -641,8 +674,8 @@ CDEF | G2</code></pre>
     <li><strong>Windows</strong>&nbsp;: la lecture fonctionne généralement sans
     effort&nbsp;; le suivi de partition pendant la lecture fonctionne dans les deux
     sens.</li>
-    <li><strong>macOS</strong>&nbsp;: sortie via le synthétiseur MIDI du système
-    (QuickTime / mplay).</li>
+    <li><strong>macOS</strong>&nbsp;: lecture via le synthétiseur DLS du système (mplay),
+    ou via FluidSynth si une SoundFont est indiquée dans les paramètres.</li>
     <li><strong>FluidSynth</strong>&nbsp;: si la bibliothèque
     <code>fluidsynthplayer</code> est disponible, EasyABC joue le morceau via un
     SoundFont (<code>.sf2</code>) indiqué dans les paramètres — des timbres bien plus
@@ -669,7 +702,7 @@ CDEF | G2</code></pre>
   </figure>
   <p>Cette fonction du menu <em>Édition</em> permet de chercher dans une grande
   collection de fichiers ABC des mots figurant dans les titres, compositeurs,
-  paroles, etc. Par exemple, pour trouver tous les morceaux de Bach en ré et en
+  paroles, etc. Par exemple, pour trouver tous les morceaux de Bach en sol et en
   9/4&nbsp;:</p>
 <pre><code>C:bach M:9/4 K:G</code></pre>
   <p>À la première utilisation, indiquez le dossier racine de vos fichiers ABC (sous-dossiers
@@ -684,7 +717,7 @@ CDEF | G2</code></pre>
   <p>Cette procédure est commune à Windows, macOS, Linux et Raspberry Pi&nbsp;; sous
   Linux et Raspberry Pi, c'est la façon recommandée de lancer EasyABC. Récupérez
   d'abord le code depuis la branche
-  <a href="https://github.com/aupfred/EasyABC/tree/release-1.4.0">release-1.4.0</a>
+  <a href="https://github.com/aupfred/EasyABC/tree/release-1.4.1">release-1.4.1</a>
   du dépôt GitHub (bouton <em>Code ▸ Download ZIP</em>, ou <code>git clone -b
   release-1.4.0</code>).</p>
   <h3>Avec un environnement virtuel Python (recommandé)</h3>
@@ -702,10 +735,12 @@ pip install -r requirements.txt</code></pre>
   <p>L'environnement virtuel est illustré ici avec <code>venv</code>, mais d'autres
   solutions (<code>uv</code>, <code>virtualenv</code>, <code>conda</code>…)
   fonctionnent de la même façon. Le fichier <code>requirements.txt</code> couvre
-  notamment <strong>wxPython 4.2.x</strong> (interface graphique),
-  <strong>pyparsing</strong> et, pour l'empaquetage macOS, <strong>py2app</strong>.
-  Sous Windows, installez aussi <code>py -m pip install pywin32 pygame</code> si
-  nécessaire. Lancez ensuite <code>python3 easy_abc.py</code> (ou double-cliquez sur
+  notamment <strong>wxPython 4.2.x</strong> (interface graphique) et
+  <strong>pygame-ce</strong> pour l'acquisition de signaux MIDI.
+  et, pour l'empaquetage macOS, <strong>py2app</strong>.
+  Pour créer le paquet macOS, utilisez <code>pip install -r requirements-build-macos.txt</code>, qui ajoute <strong>py2app</strong>.
+  Sous Windows, utilisez également <code>py -m pip install -r requirements-build-windows.txt</code> si nécessaire.
+  Lancez ensuite <code>python3 easy_abc.py</code> (ou double-cliquez sur
   <code>easy_abc.py</code> sous Windows)&nbsp;; en cas de plantage, démarrez-le
   depuis une fenêtre de commandes pour lire les messages d'erreur.</p>
   <h3>Avec les paquets de la distribution (Debian et dérivés)</h3>
@@ -803,6 +838,21 @@ pip install -r requirements.txt</code></pre>
     et de Python&nbsp; nombreux correctifs de lecture, d'affichage et de
     copier-coller.</li>
   </ul>
+  <h3>1.4.1.0</h3>
+  <ul>
+    <li>Amélioration de la <strong>lecture et de l'enregistrement MIDI</strong>, avec
+    prise en charge de FluidSynth sur macOS et meilleure réactivité de la lecture.</li>
+    <li>Amélioration de l'<strong>export audio sur macOS</strong> : VLC pour l'export WAV
+    et afconvert pour la conversion AAC.</li>
+    <li>Amélioration de la <strong>navigation dans la partition</strong> : ajustement du
+    zoom à la largeur, plage de zoom de 60 à 200 %, corrections du suivi des notes et de
+    la sélection des accords.</li>
+    <li>Nouveaux raccourcis pour les ornements de cornemuse écossaise ; importation
+    automatique des fichiers MIDI, MusicXML et NWC ; normalisation des tonalités ABC non conformes.</li>
+    <li>Mise à jour des traductions allemande et italienne ; améliorations des outils
+    externes et du tempo ; nombreux correctifs pour l'enregistrement MIDI, les reprises,
+    le plein écran et la gestion des fichiers.</li>
+  </ul>
 </section>
 
 <section id="credits">
@@ -815,15 +865,17 @@ pip install -r requirements.txt</code></pre>
     <li><a href="https://www.wxpython.org/">wxPython</a> — interface graphique multiplateforme</li>
     <li><a href="https://www.scintilla.org/">Scintilla</a> — éditeur de texte du code ABC</li>
     <li><a href="https://sourceforge.net/apps/trac/portmedia/wiki/portmidi">PortMIDI</a> / pygame — entrée MIDI temps réel</li>
+    <li><a href="https://www.fluidsynth.org/">FluidSynth</a> pour la lecture MIDI (avec le lecteur Python de <a href="https://wim.vree.org/svgParse/">Willem Vree</a>).</li>
+    <li>SoundFont FluidG3 GM de Frank Wen, intégrée à l'installateur Windows.</li>
     <li>Merci à tous les traducteurs et contributeurs du projet.</li>
   </ul>
-  <p>EasyABC est publié sous la <a href="https://www.gnu.org/licenses/">licence LGPL</a>.
-  Signalements de bugs et code source&nbsp;: <a href="https://github.com/aupfred/EasyABC/tree/release-1.4.0">GitHub (aupfred/EasyABC, branche release-1.4.0)</a>.
+  <p>EasyABC est publié sous la <a href="https://www.gnu.org/licenses/">licence GPLv2</a>.
+  Signalements de bugs et code source&nbsp;: <a href="https://github.com/aupfred/EasyABC/tree/release-1.4.1">GitHub (aupfred/EasyABC, branche release-1.4.1)</a>.
   Jusqu'à la version 1.3.8.7, le code était hébergé sur le dépôt
   <a href="https://github.com/jwdj/EasyABC">jwdj/EasyABC</a>, dont la branche <code>master</code>
   reste alignée sur l'état historique du projet.
   Les versions figées sont téléchargeables sur <a href="https://sourceforge.net/projects/easyabc/">SourceForge</a>,
-  qui héberge également un <a href="https://easyabc.sourceforge.net/">guide complémentaire</a> (2021).</p>
+  qui héberge également un <a href="https://easyabc.sourceforge.net/">guide complémentaire</a> (2026).</p>
 </section>
 
 </main>
