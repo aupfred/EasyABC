@@ -203,8 +203,15 @@ class Abcm2psException(Exception): pass
 class NWCConversionException(Exception): pass
 class MidiConversionException(Exception): pass
 class UnreadableFileError(Exception):
-    """File cannot be open or translated to ABC."""
-    pass
+    """Text file cannot be open as ABC."""
+    def __init__(self, filepath, message=None):
+        self.filepath = filepath
+        if message is None:
+            message = _(
+                "Cannot open this file as ABC text:\n\n%(file)s\n\n"
+                "The file appears to be binary, corrupted, or in an unsupported format."
+            ) % {'file': filepath}
+        super().__init__(message)
 
 from abc_tune import *
 
@@ -7341,16 +7348,10 @@ class MainFrame(wx.Frame):
                     created = True
                 try:
                     frame.load_or_import(path)
-                except AbortException:
+                except (UnreadableFileError, MidiConversionException, NWCConversionException) as e:
                     if created:
-                        wx.CallAfter(frame.Close)
-                except UnreadableFileError:
-                    wx.MessageBox(
-                        _("Cannot open this file as text.\n\n%(file)s\n\n"
-                          "It may be a binary file or a non-text format. "
-                          "To convert a music file (MIDI, MusicXML, Noteworthy, ...), "
-                          "use File, Import.") % {'file': path},
-                        _("Cannot open file"), wx.OK | wx.ICON_ERROR, parent=self)
+                        frame.Hide()
+                    wx.MessageBox(str(e), _("Cannot open file"), wx.OK | wx.ICON_ERROR, parent=self)
                     if created:
                         wx.CallAfter(frame.Close)
         finally:
@@ -10002,28 +10003,19 @@ class MainFrame(wx.Frame):
             self.editor.SetSelection(p, p)
             if extension in ('.xml', '.mxl', '.musicxml'):
                 # 1.3.6 [SS] 2014-12-18
-                self.AddTextWithUndo(u'\n%s\n' % xml_to_abc(filename,options,info_messages))
-                execmessages = u'abc_to_xml '+ filename
+                self.AddTextWithUndo('\n%s\n' % xml_to_abc(filename,options,info_messages))
+                execmessages = 'abc_to_xml '+ filename
                 for infoline in info_messages:
                     execmessages += infoline
                 return True
             if extension == '.nwc':
-                try:
-                    xml_file_path = NWCToXml(filename, self.cache_dir, self.settings.get('nwc2xml_path', None))
-                    # 1.3.6 [SS] 2014-12-18
-                    abc_code = xml_to_abc(xml_file_path,options,info_messages)
-                    abc_code = fix_boxmarks_texts(abc_code)
-                    abc_code = change_texts_into_chords(abc_code)
+                xml_file_path = NWCToXml(filename, self.cache_dir, self.settings.get('nwc2xml_path', None))
+                # 1.3.6 [SS] 2014-12-18
+                abc_code = xml_to_abc(xml_file_path,options,info_messages)
+                abc_code = fix_boxmarks_texts(abc_code)
+                abc_code = change_texts_into_chords(abc_code)
                 # 1.3.6.2 [JWdJ] 2015-02
-                except NWCConversionException as e:
-                    dlg = wx.MessageDialog(self, str(e), _('nwc2xml error'), wx.OK | wx.CANCEL)
-                    result = dlg.ShowModal()
-                    dlg.Destroy()
-                    if result == wx.ID_OK:
-                        return True
-                    else:
-                        raise AbortException()
-                self.AddTextWithUndo(u'\n%s\n' % abc_code)
+                self.AddTextWithUndo('\n%s\n' % abc_code)
                 return True
             elif extension in ('.abc', '.txt', '.mcm', ''):
                 try:
@@ -10032,23 +10024,16 @@ class MainFrame(wx.Frame):
                     raise UnreadableFileError(filename)
                 if looks_binary(file_as_bytes):
                     raise UnreadableFileError(filename)
-                text = self.abc_bytes_to_text(file_as_bytes)
-                self.AddTextWithUndo(u'\n%s\n' % text.strip())
+                try:
+                    text = self.abc_bytes_to_text(file_as_bytes)
+                except (UnicodeDecodeError, LookupError):
+                    raise UnreadableFileError(filename)
+                self.AddTextWithUndo('\n%s\n' % text.strip())
                 return True
             elif extension in ('.mid', '.midi'):
-                try:
-                    return self.handle_midi_conversion(filename=filename)
-                except MidiConversionException as e:
-                    dlg = wx.MessageDialog(self, str(e), _('MIDI import error'), wx.OK | wx.CANCEL)
-                    result = dlg.ShowModal()
-                    dlg.Destroy()
-                    if result == wx.ID_OK:
-                        return True
-                    raise AbortException()
+                return self.handle_midi_conversion(filename=filename)
 
-        except AbortException:
-            raise
-        except UnreadableFileError:
+        except (UnreadableFileError, MidiConversionException, NWCConversionException):
             raise
         except:
             error_msg = traceback.format_exc()
@@ -10056,7 +10041,7 @@ class MainFrame(wx.Frame):
             dlg.ShowModal()
             dlg.Destroy()
             raise
-        self.execmessage_time = datetime.now() # 1.3.6 [SS] 2014-12-11
+        #self.execmessage_time = datetime.now() # 1.3.6 [SS] 2014-12-11
 
 
     # 1.3.6.1 [SS] 2015-01-19
@@ -10442,26 +10427,36 @@ class MyFileDropTarget(wx.FileDropTarget):
         frame = self.frame
         self.frame.Raise()
 
-        # if it's just a single file and we don't have anything else loaded, just load the file normally
-        if len(filenames) == 1 and not frame.editor.GetText().strip() and not frame.editor.GetModify() and not frame.current_file and os.path.splitext(filenames[0])[1].lower() in ['.txt', '.abc', '.mcm', '']:   # if a new unmodified document
-            frame.load(filenames[0])
-        else:
+        # Single file on an empty unmodified document
+        if len(filenames) == 1 and not frame.editor.GetText().strip() and not frame.editor.GetModify() and not frame.current_file and os.path.splitext(filenames[0])[1].lower() in ['.txt', '.abc', '.mcm', '']:
             try:
+                frame.load(filenames[0])
+            except UnreadableFileError as e:
+                wx.MessageBox(str(e), _("Cannot open file"), wx.OK | wx.ICON_ERROR, parent=frame)
+            return
+
+        progress = ProgressFrame(self.frame, -1)
+        progress.Show(True)
+        try:
+            self.frame.editor.BeginUndoAction()
+            for i, filename in enumerate(filenames):
                 try:
-                    self.frame.editor.BeginUndoAction()
-                    progress = ProgressFrame(self.frame, -1)
-                    progress.Show(True)
-                    for i, filename in enumerate(filenames):
-                        if not self.frame.OnDropFile(filename):
-                            break
-                        progress.SetPercent(100 * (i+1) / len(filenames))
-                finally:
-                    self.frame.editor.EndUndoAction()
-                    progress.Close()
-            except AbortException:
-                pass
-            self.frame.UpdateTuneList()
-            self.frame.tune_list.Select(self.frame.tune_list.GetItemCount()-1)
+                    if not self.frame.OnDropFile(filename):
+                        break
+                except (UnreadableFileError, MidiConversionException, NWCConversionException) as e:
+                    dlg = wx.MessageDialog(self.frame, str(e), _('Import error'), wx.OK | wx.CANCEL | wx.ICON_ERROR)
+                    result = dlg.ShowModal()
+                    dlg.Destroy()
+                    if result != wx.ID_OK:
+                        break  # Cancel: stop processing remaining files
+                progress.SetPercent(100 * (i + 1) / len(filenames))
+        finally:
+            self.frame.editor.EndUndoAction()
+            progress.Close()
+
+        self.frame.UpdateTuneList()
+        if self.frame.tune_list.GetItemCount() > 0:
+            self.frame.tune_list.Select(self.frame.tune_list.GetItemCount() - 1)
             self.frame.OnTuneSelected(None)
 
 class MyTunesListFrame(wx.Frame):
