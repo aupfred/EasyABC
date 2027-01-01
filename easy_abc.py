@@ -4394,7 +4394,7 @@ class ProgressFrame(wx.Frame):
         self.gauge = wx.Gauge(self, wx.ID_ANY, 100, (0, 0), (500, 80))
         self.Centre()
     def SetPercent(self, percent):
-        self.gauge.SetValue(percent)
+        self.gauge.SetValue(int(percent))
 
 
 class FlexibleListCtrl(wx.ListCtrl, listmix.ColumnSorterMixin, listmix.ListCtrlAutoWidthMixin):
@@ -10437,6 +10437,7 @@ class MyFileDropTarget(wx.FileDropTarget):
 
         progress = ProgressFrame(self.frame, -1)
         progress.Show(True)
+        wx.SafeYield(progress)
         try:
             self.frame.editor.BeginUndoAction()
             for i, filename in enumerate(filenames):
@@ -10450,6 +10451,7 @@ class MyFileDropTarget(wx.FileDropTarget):
                     if result != wx.ID_OK:
                         break  # Cancel: stop processing remaining files
                 progress.SetPercent(100 * (i + 1) / len(filenames))
+                wx.SafeYield(progress)
         finally:
             self.frame.editor.EndUndoAction()
             progress.Close()

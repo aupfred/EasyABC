@@ -703,3 +703,4 @@ In addition adding github actions to build macos, linux and windows binaries
 - Fixed: if focus is on abc_assit panel exiting fullscreen is not possible by escape key (aupfred) (see aupfred/EasyABC#36)
 - Fixed: As fullscreen is not a setting, force exiting on close to avoid wrong window size and perspective (aupfred) (see aupfred/EasyABC#36)
 - Fixed: Zoom out activated on Command + Caps Lock on macOS (aupfred) (see aupfred/EasyABC#75)
+- Fixed: Droping multiple file is importing only the first one because of a Typeerror in the gauge (aupfred) (see aupfred/EasyABC#76)
